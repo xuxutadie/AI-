@@ -701,7 +701,7 @@ export default function Quiz({
   const getTypeScoreInfo = (type: string) => {
     // 根据当前赛道和题型计算分数
     if (track === 'track3') {
-      // 赛道三：单选(25%)+多选(25%)+填空(50%) = 100分
+      // 高中：单选(25%)+多选(25%)+填空(50%) = 100分
       return { perQuestion: 5, count: 20, total: 100 };
     } else if (track === 'track2') {
       // 赛道二：10单选(2分) + 10多选(2分) + 10判断(2分) + 10填空(2分) + 2简答(10分) = 100分

@@ -26,6 +26,10 @@
   .glow-button-inner { 
     @apply inline-flex h-full w-full items-center justify-center rounded-[14px] bg-slate-900 backdrop-blur-3xl px-8 py-4 transition-colors hover:bg-slate-800 text-white; 
   } 
+
+  .auth-input {
+    @apply w-full bg-white/5 border border-white/10 rounded-xl px-3 py-3 text-sm text-white outline-none transition-all placeholder:text-white/30 focus:border-blue-400/50 focus:bg-white/10 focus:ring-4 focus:ring-blue-500/20;
+  }
 }
 
 body {

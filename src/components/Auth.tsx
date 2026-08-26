@@ -1,177 +1,250 @@
-﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿import { useState, useEffect } from 'react';
+import { useState } from 'react';
+import type { ReactNode } from 'react';
 import { motion } from 'framer-motion';
-import { ShieldCheck, Key, Sparkles, ShieldAlert, Loader2, Eye, EyeOff } from 'lucide-react';
+import {
+  Building2,
+  GraduationCap,
+  Key,
+  Loader2,
+  Phone,
+  ShieldCheck,
+  Sparkles,
+  User
+} from 'lucide-react';
 import { AuthStatus } from '../types';
+import { activateUser, adminLogin, registerUser } from '../services/api';
 import ElectricBorder from './ElectricBorder';
-import { LicenseData } from '../services/licenseValidation';
+
+interface RegisterForm {
+  name: string;
+  phone: string;
+  school: string;
+  grade: string;
+  className: string;
+}
+
+const initialForm: RegisterForm = {
+  name: '',
+  phone: '',
+  school: '',
+  grade: '',
+  className: ''
+};
 
 export default function Auth({ onAuthSuccess }: { onAuthSuccess: (status: AuthStatus) => void }) {
+  const [form, setForm] = useState<RegisterForm>(initialForm);
   const [code, setCode] = useState('');
-  const [showCode, setShowCode] = useState(false);
-  const [error, setError] = useState(false);
+  const [adminPassword, setAdminPassword] = useState('');
+  const [isRegistered, setIsRegistered] = useState(false);
+  const [mode, setMode] = useState<'student' | 'admin'>('student');
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
-  const [loading, setLoading] = useState(true);
-  const [licenseData, setLicenseData] = useState<LicenseData | null>(null);
 
-  useEffect(() => {
-    fetch('/license_codes.json')
-      .then(res => res.json())
-      .then(data => {
-        setLicenseData(data);
-        setLoading(false);
-      })
-      .catch(() => {
-        setLoading(false);
-      });
-  }, []);
-
-  const handleVerify = () => {
-    if (loading) {
-      return;
-    }
-
-    const normalizedCode = code.toUpperCase().trim();
-
-    if (normalizedCode === 'XXXB520') {
-      onAuthSuccess({ code: normalizedCode, type: 'ADMIN', remaining: 999 });
-      return;
-    }
-
-    // Check if it's a locally generated admin code
-    if (normalizedCode.startsWith('AI5-') && normalizedCode.length >= 8) {
-      onAuthSuccess({ code: normalizedCode, type: 'PAID_5', remaining: 5 });
-      return;
-    }
-    
-    if (normalizedCode.startsWith('AI1Y-') && normalizedCode.length >= 9) {
-      onAuthSuccess({ code: normalizedCode, type: 'UNLIMITED', remaining: 999 });
-      return;
-    }
-
-    if (normalizedCode.startsWith('PK-') && normalizedCode.length >= 6) {
-      onAuthSuccess({ code: normalizedCode, type: 'PK_SPECIAL', remaining: 999 });
-      return;
-    }
-
-    // Check license file
-    if (licenseData) {
-      const foundCode = licenseData.codes.find(c => c.code === normalizedCode);
-
-      if (foundCode) {
-        if (foundCode.isUsed) {
-          setError(true);
-          setErrorMessage('该授权码已被使用');
-          setTimeout(() => setError(false), 500);
-          return;
-        }
-
-        onAuthSuccess({ code: normalizedCode, type: 'UNLIMITED', remaining: 999 });
-        return;
-      }
-    }
-
-    // If neither matched
-    setError(true);
-    setErrorMessage('无效的授权码');
-    setTimeout(() => setError(false), 500);
+  const updateForm = (key: keyof RegisterForm, value: string) => {
+    setForm(prev => ({ ...prev, [key]: value }));
   };
 
-  if (loading) {
-    return (
-      <div className="m-auto flex flex-col items-center justify-center h-full">
-        <Loader2 className="w-12 h-12 text-blue-400 animate-spin mb-4" />
-        <p className="text-white/60 text-sm font-medium">加载授权信息中...</p>
-      </div>
-    );
-  }
+  const setError = (messageText: string) => {
+    setErrorMessage(messageText);
+    setMessage('');
+  };
+
+  const handleRegister = async () => {
+    setLoading(true);
+    setErrorMessage('');
+    try {
+      await registerUser(form);
+      setIsRegistered(true);
+      setMessage('注册信息已保存，请继续输入授权码激活。');
+    } catch (error) {
+      setError(error instanceof Error ? error.message : '注册失败，请检查信息');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleActivate = async () => {
+    setLoading(true);
+    setErrorMessage('');
+    try {
+      const data = await activateUser({ phone: form.phone, code });
+      onAuthSuccess(data.authStatus);
+    } catch (error) {
+      setError(error instanceof Error ? error.message : '激活失败，请检查手机号和授权码');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleAdminLogin = async () => {
+    setLoading(true);
+    setErrorMessage('');
+    try {
+      const data = await adminLogin(adminPassword);
+      onAuthSuccess(data.authStatus);
+    } catch (error) {
+      setError(error instanceof Error ? error.message : '后台登录失败');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const canRegister = form.name.trim() && form.phone.trim() && form.school.trim() && form.grade.trim();
+  const canActivate = isRegistered && form.phone.trim() && code.trim();
 
   return (
-    <div className="m-auto flex flex-col items-center w-full max-w-[500px] z-10 px-4">
-      {/* Header Text */}
-      <motion.div 
+    <div className="mx-auto my-0 md:m-auto flex flex-col items-center w-full min-w-0 max-w-[24rem] md:max-w-[560px] z-10 px-0 md:px-4 shrink-0">
+      <motion.div
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="flex flex-col items-center mb-8 text-center"
+        className="flex flex-col items-center w-full min-w-0 mb-6 text-center"
       >
-        <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/10 backdrop-blur-md rounded-full text-white text-sm font-bold shadow-sm border border-white/20 mb-6">
+        <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/10 backdrop-blur-md rounded-full text-white text-sm font-bold shadow-sm border border-white/20 mb-5">
           <span className="w-2 h-2 rounded-full bg-blue-400 opacity-90"></span>
           2026 EDITION
         </div>
-        <h1 className="text-4xl md:text-5xl font-black text-white drop-shadow-lg tracking-tight mb-3">
+        <h1 className="max-w-[340px] md:max-w-full text-3xl md:text-5xl font-black text-white drop-shadow-lg tracking-tight mb-3 leading-tight break-all">
           青少年人工智能核心素养练习系统
         </h1>
-        <p className="text-blue-100 font-medium text-lg drop-shadow-md uppercase">
+        <p className="max-w-[340px] md:max-w-full text-blue-100 font-medium text-sm md:text-lg leading-relaxed drop-shadow-md uppercase break-words">
           YOUTH AI CORE LITERACY PRACTICE SYSTEM
         </p>
       </motion.div>
 
-      <motion.div 
+      <motion.div
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
-        className="w-full"
+        className="w-full min-w-0"
       >
-        <ElectricBorder 
-          color="#3b82f6" 
-          speed={1.5} 
-          chaos={0.15} 
-          borderRadius={32} 
-        >
-          <div className="w-full p-8 md:p-10 flex flex-col items-center">
-            <div className="w-[4.5rem] h-[4.5rem] rounded-[1.25rem] bg-white/10 border border-white/20 shadow-[0_4px_20px_rgba(0,0,0,0.2)] flex items-center justify-center mb-5">
+        <ElectricBorder color="#3b82f6" speed={1.5} chaos={0.15} borderRadius={32} className="w-full max-w-full min-w-0">
+          <div className="w-full min-w-0 p-5 md:p-8 flex flex-col items-center">
+            <div className="w-16 h-16 rounded-[1.25rem] bg-white/10 border border-white/20 shadow-[0_4px_20px_rgba(0,0,0,0.2)] flex items-center justify-center mb-4">
               <ShieldCheck className="w-8 h-8 text-blue-400 stroke-[2.5]" />
             </div>
-            
-            <div className="mb-4 text-center"><p className="text-amber-300 text-xs font-medium tracking-wide bg-gradient-to-r from-transparent via-amber-500/10 to-transparent py-2 px-4 rounded-lg border border-amber-500/20">本工具搭建、部署、算力都存在成本，故需自愿付费进行使用</p></div><h2 className="text-[1.7rem] font-black text-white mb-1.5 tracking-tight">系统访问授权</h2>
-            <p className="text-slate-300 text-sm mb-8 font-medium">
-              请输入您的节点代码以解锁训练任务
-            </p>
 
-            <motion.div 
-              animate={error ? { x: [-10, 10, -10, 10, 0] } : {}}
-              transition={{ duration: 0.4 }}
-              className="w-full relative mb-8"
-            >
-              <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                <Key className="w-5 h-5 text-white/50" />
-              </div>
-              <input
-                type={showCode ? "text" : "password"}
-                value={code}
-                onChange={(e) => setCode(e.target.value.toUpperCase())}
-                placeholder="请输入系统授权码"
-                className={`w-full bg-white/5 border border-white/10 rounded-2xl py-4 pl-12 pr-12 text-white focus:outline-none focus:border-blue-400/50 focus:bg-white/10 focus:ring-4 focus:ring-blue-500/20 transition-all placeholder:text-white/30 ${
-                  error ? 'border-red-400/50 focus:border-red-400/50 focus:ring-red-500/20' : ''
-                }`}
-                onKeyDown={(e) => e.key === 'Enter' && handleVerify()}
-              />
+            <div className="grid grid-cols-2 w-full bg-white/5 border border-white/10 rounded-2xl p-1 mb-5">
               <button
                 type="button"
-                onClick={() => setShowCode(!showCode)}
-                className="absolute inset-y-0 right-0 pr-4 flex items-center text-white/40 hover:text-white/80 transition-colors"
+                onClick={() => setMode('student')}
+                className={`py-2.5 rounded-xl text-sm font-bold transition-colors ${mode === 'student' ? 'bg-blue-600 text-white' : 'text-white/60 hover:text-white'}`}
               >
-                {showCode ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                学员注册激活
               </button>
-              {error && (
-                <div className="absolute -bottom-7 left-0 flex items-center text-red-400 text-sm font-medium">
-                  <ShieldAlert className="w-4 h-4 mr-1" />
-                  {errorMessage}
-                </div>
-              )}
-            </motion.div>
+              <button
+                type="button"
+                onClick={() => setMode('admin')}
+                className={`py-2.5 rounded-xl text-sm font-bold transition-colors ${mode === 'admin' ? 'bg-blue-600 text-white' : 'text-white/60 hover:text-white'}`}
+              >
+                后台管理
+              </button>
+            </div>
 
-            <button
-              onClick={handleVerify}
-              disabled={loading}
-              className="glow-button w-full"
-            >
-              <span className="glow-button-inner">
-                立即激活
-                <Sparkles className="w-[1.15rem] h-[1.15rem] ml-2 text-blue-400 group-hover:rotate-12 transition-transform" />
-              </span>
-            </button>
+            {mode === 'student' ? (
+              <div className="w-full">
+                <div className="text-center mb-5">
+                  <h2 className="text-2xl font-black text-white mb-1.5 tracking-tight">注册并激活</h2>
+                  <p className="text-slate-300 text-sm font-medium">请先填写学员信息，再使用手机号和授权码激活</p>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
+                  <Field icon={<User className="w-4 h-4" />} label="学生姓名">
+                    <input value={form.name} onChange={(e) => updateForm('name', e.target.value)} placeholder="例如：张三" className="auth-input" />
+                  </Field>
+                  <Field icon={<Phone className="w-4 h-4" />} label="手机号">
+                    <input value={form.phone} onChange={(e) => updateForm('phone', e.target.value)} placeholder="用于绑定授权码" className="auth-input" />
+                  </Field>
+                  <Field icon={<Building2 className="w-4 h-4" />} label="学校">
+                    <input value={form.school} onChange={(e) => updateForm('school', e.target.value)} placeholder="请输入学校名称" className="auth-input" />
+                  </Field>
+                  <Field icon={<GraduationCap className="w-4 h-4" />} label="年级">
+                    <input value={form.grade} onChange={(e) => updateForm('grade', e.target.value)} placeholder="例如：五年级 / 初一" className="auth-input" />
+                  </Field>
+                  <Field icon={<Building2 className="w-4 h-4" />} label="班级">
+                    <input value={form.className} onChange={(e) => updateForm('className', e.target.value)} placeholder="可选，例如：3班" className="auth-input" />
+                  </Field>
+                  <Field icon={<Key className="w-4 h-4" />} label="授权码">
+                    <input
+                      type="text"
+                      value={code}
+                      onChange={(e) => setCode(e.target.value.toUpperCase())}
+                      placeholder="请输入授权码"
+                      className="auth-input"
+                      onKeyDown={(e) => e.key === 'Enter' && canActivate && handleActivate()}
+                    />
+                  </Field>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <button
+                    type="button"
+                    onClick={handleRegister}
+                    disabled={loading || !canRegister}
+                    className="h-12 rounded-xl bg-white/10 hover:bg-white/15 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold border border-white/10 transition-colors"
+                  >
+                    {isRegistered ? '更新注册信息' : '提交注册信息'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleActivate}
+                    disabled={loading || !canActivate}
+                    className="glow-button w-full disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    <span className="glow-button-inner h-12 py-0">
+                      {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <>立即激活 <Sparkles className="w-[1.15rem] h-[1.15rem] ml-2 text-blue-400" /></>}
+                    </span>
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="w-full">
+                <div className="text-center mb-5">
+                  <h2 className="text-2xl font-black text-white mb-1.5 tracking-tight">后台管理登录</h2>
+                  <p className="text-slate-300 text-sm font-medium">输入后台密码后，可生成授权码并查看学员数据</p>
+                </div>
+                <Field icon={<Key className="w-4 h-4" />} label="后台密码">
+                  <input
+                    type="password"
+                    value={adminPassword}
+                    onChange={(e) => setAdminPassword(e.target.value)}
+                    placeholder="请输入后台密码"
+                    className="auth-input"
+                    onKeyDown={(e) => e.key === 'Enter' && adminPassword && handleAdminLogin()}
+                  />
+                </Field>
+                <button
+                  type="button"
+                  onClick={handleAdminLogin}
+                  disabled={loading || !adminPassword}
+                  className="mt-4 glow-button w-full disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <span className="glow-button-inner h-12 py-0">
+                    {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : '进入后台'}
+                  </span>
+                </button>
+              </div>
+            )}
+
+            {(message || errorMessage) && (
+              <div className={`mt-4 w-full rounded-xl px-4 py-3 text-sm font-medium border ${errorMessage ? 'bg-red-500/10 text-red-300 border-red-500/30' : 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30'}`}>
+                {errorMessage || message}
+              </div>
+            )}
           </div>
         </ElectricBorder>
       </motion.div>
     </div>
+  );
+}
+
+function Field({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
+  return (
+    <label className="block">
+      <span className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-white/70">
+        {icon}
+        {label}
+      </span>
+      {children}
+    </label>
   );
 }

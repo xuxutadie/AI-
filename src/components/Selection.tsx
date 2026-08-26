@@ -1,8 +1,15 @@
-﻿﻿﻿import { useState } from 'react';
+﻿﻿﻿﻿﻿import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { LogOut, Zap, GraduationCap, Rocket, Settings, ArrowLeft, Brain, Target } from 'lucide-react';
+import { LogOut, Zap, GraduationCap, Rocket, Settings, ArrowLeft, Brain, Target, Crown, MessageCircle } from 'lucide-react';
 import { AuthStatus } from '../types';
 import ElectricBorder from './ElectricBorder';
+import { adminLogin } from '../services/api';
+
+type PracticeTrack = 'track1' | 'track2' | 'track3';
+type SelectableTrack = PracticeTrack | 'expert';
+
+const EXPERT_PRICE = '49.9';
+const ADMIN_WECHAT = 'XXXXXXXXX';
 
 export default function Selection({ 
   authStatus, 
@@ -11,15 +18,16 @@ export default function Selection({
   onLogout 
 }: { 
   authStatus: AuthStatus; 
-  onStart: (group: 'primary' | 'junior', track: 'track1' | 'track2' | 'track3' | 'pk') => void;
+  onStart: (group: 'primary' | 'junior', track: PracticeTrack) => void;
   onAdmin: () => void;
   onLogout: () => void;
 }) {
-  const [selectedTrack, setSelectedTrack] = useState<'track1' | 'track2' | 'track3' | 'pk' | null>(null);
+  const [selectedTrack, setSelectedTrack] = useState<SelectableTrack | null>(null);
   const [showAdmin, setShowAdmin] = useState(false);
   const [adminCode, setAdminCode] = useState('');
-
-  const isPKUnlocked = authStatus.type === 'PK_SPECIAL' || authStatus.type === 'ADMIN' || authStatus.type === 'UNLIMITED';
+  const [adminLoading, setAdminLoading] = useState(false);
+  const [copyMessage, setCopyMessage] = useState('');
+  const isExpertUnlocked = authStatus.type === 'ADMIN' || Boolean(authStatus.isExpert);
 
   const tracks = [
     {
@@ -52,8 +60,8 @@ export default function Selection({
     },
     {
       id: 'track3',
-      title: '赛道三',
-      subtitle: '综合大题挑战',
+      title: '高中',
+      subtitle: '高中综合挑战',
       color: '#3b82f6',
       icon: Rocket,
       iconColor: 'text-blue-400',
@@ -65,33 +73,45 @@ export default function Selection({
       energyBorder: 'border-blue-500/30'
     },
     {
-      id: 'pk',
-      title: 'PK 赛',
-      subtitle: '双人分屏对战',
-      color: '#ef4444',
-      icon: Zap,
-      iconColor: 'text-red-400',
-      bgColor: 'bg-red-500/20',
-      borderColor: 'border-red-400/30',
-      shadowColor: 'shadow-[0_0_30px_rgba(239,68,68,0.2)]',
-      energyColor: 'text-red-300',
-      energyBg: 'bg-red-500/20',
-      energyBorder: 'border-red-500/30',
-      locked: !isPKUnlocked
+      id: 'expert',
+      title: '专家题库',
+      subtitle: '付费专项提升',
+      color: '#10b981',
+      icon: Crown,
+      iconColor: 'text-emerald-300',
+      bgColor: 'bg-emerald-500/20',
+      borderColor: 'border-emerald-400/30',
+      shadowColor: 'shadow-[0_0_30px_rgba(16,185,129,0.2)]',
+      energyColor: 'text-emerald-200',
+      energyBg: 'bg-emerald-500/20',
+      energyBorder: 'border-emerald-500/30'
     }
   ];
 
-  const handleAdminEnter = () => {
-    if (adminCode === 'xxxb520') {
+  const handleAdminEnter = async () => {
+    setAdminLoading(true);
+    try {
+      await adminLogin(adminCode);
       onAdmin();
-    } else {
-      alert('密码错误');
+    } catch (error) {
+      alert(error instanceof Error ? error.message : '后台密码错误');
+    } finally {
+      setAdminLoading(false);
     }
   };
 
   const handleStart = (group: 'primary' | 'junior') => {
-    if (selectedTrack) {
+    if (selectedTrack && selectedTrack !== 'expert') {
       onStart(group, selectedTrack);
+    }
+  };
+
+  const handleCopyWechat = async () => {
+    try {
+      await navigator.clipboard.writeText(ADMIN_WECHAT);
+      setCopyMessage('微信号已复制');
+    } catch {
+      setCopyMessage('请手动复制微信号');
     }
   };
 
@@ -129,7 +149,7 @@ export default function Selection({
             >
               <h2 className="text-2xl md:text-3xl font-black text-white mb-6 md:mb-8 text-center">选择赛道</h2>
               
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 w-full max-w-7xl flex-1 min-h-0">
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 md:gap-6 w-full max-w-7xl flex-1 min-h-0">
                 {tracks.map((track) => (
                   <ElectricBorder 
                     key={track.id}
@@ -137,30 +157,22 @@ export default function Selection({
                     speed={1} 
                     chaos={0.12} 
                     borderRadius={32} 
-                    className={`cursor-pointer h-full ${track.locked ? 'opacity-50 grayscale pointer-events-none' : ''}`}
+                    className="cursor-pointer h-full"
                   >
                     <motion.div
                       whileHover={{ y: -5 }}
                       whileTap={{ scale: 0.95 }}
-                      onClick={() => setSelectedTrack(track.id as any)}
+                      onClick={() => {
+                        setSelectedTrack(track.id as SelectableTrack);
+                        setCopyMessage('');
+                      }}
                       className="w-full h-full p-4 md:p-6 group flex flex-col items-center text-center justify-center relative overflow-hidden"
                     >
-                      {track.locked && (
-                        <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-black/40 backdrop-blur-[2px]">
-                          <div className="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center mb-2 border border-white/20">
-                            <Settings className="w-6 h-6 text-white/60" />
-                          </div>
-                          <span className="text-white/80 font-bold text-sm">需 PK 赛授权码</span>
-                        </div>
-                      )}
                       <div className={`w-14 h-14 md:w-16 md:h-16 rounded-2xl md:rounded-3xl ${track.bgColor} border ${track.borderColor} flex items-center justify-center mb-3 md:mb-5 group-hover:scale-110 transition-transform ${track.shadowColor} shrink-0`}>
                         <track.icon className={`w-7 h-7 md:w-8 md:h-8 ${track.iconColor}`} />
                       </div>
                       <h3 className="text-lg md:text-xl font-black text-white mb-1 tracking-wide">{track.title}</h3>
                       <p className={`${track.energyColor}/80 text-[10px] md:text-xs mb-3 md:mb-4`}>{track.subtitle}</p>
-                      <div className={`mt-auto inline-flex items-center text-[10px] md:text-xs font-bold ${track.energyColor} ${track.energyBg} px-3 py-1.5 rounded-full border ${track.energyBorder} whitespace-nowrap`}>
-                        {track.id === 'pk' ? 'PK 专属权限' : '扣除 1 次能量'}
-                      </div>
                     </motion.div>
                   </ElectricBorder>
                 ))}
@@ -177,7 +189,10 @@ export default function Selection({
               <div className="flex flex-col items-center w-full max-w-4xl mb-6 md:mb-8">
                 <div className="flex items-center justify-between w-full mb-4">
                   <button
-                    onClick={() => setSelectedTrack(null)}
+                    onClick={() => {
+                      setSelectedTrack(null);
+                      setCopyMessage('');
+                    }}
                     className="text-white/70 hover:text-white flex items-center text-sm font-medium transition-colors"
                   >
                     <ArrowLeft className="w-4 h-4 mr-2" />
@@ -188,16 +203,70 @@ export default function Selection({
                 <h2 className="text-2xl md:text-3xl font-black text-white text-center">
                   {selectedTrack === 'track1' ? '基础知识训练' : 
                    selectedTrack === 'track2' ? '工具应用问答' : 
-                   selectedTrack === 'track3' ? '综合大题挑战' : '双人 PK 对战'}
+                   selectedTrack === 'track3' ? '高中' :
+                   '专家题库'}
                 </h2>
                 <p className="text-white/60 text-sm md:text-base mt-2 text-center">
-                  {selectedTrack === 'track3' ? '点击下方按钮立即开始挑战' : 
-                   selectedTrack === 'pk' ? '请选择对战组别以进入赛场' : '请选择您的学段以开始练习'}
+                  {selectedTrack === 'expert' ? (isExpertUnlocked ? '专家账号已开通，题库内容稍后添加' : '专家题库为付费内容，请联系管理员开通') :
+                   selectedTrack === 'track3' ? '点击下方按钮立即开始挑战' : 
+                   '请选择您的学段以开始练习'}
                 </p>
               </div>
 
-              <div className={`grid ${selectedTrack === 'track3' ? 'grid-cols-1 max-w-xl' : 'grid-cols-1 md:grid-cols-2 max-w-4xl'} gap-4 md:gap-8 w-full flex-1 min-h-0`}>
-                {selectedTrack === 'track3' ? (
+              <div className={`grid ${selectedTrack === 'track3' || selectedTrack === 'expert' ? 'grid-cols-1 max-w-xl' : 'grid-cols-1 md:grid-cols-2 max-w-4xl'} gap-4 md:gap-8 w-full flex-1 min-h-0`}>
+                {selectedTrack === 'expert' ? (
+                  <ElectricBorder color="#10b981" speed={1} chaos={0.12} borderRadius={32} className="h-full">
+                    <motion.div
+                      initial={{ opacity: 0, y: 12 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="w-full h-full p-5 md:p-8 flex flex-col items-center text-center justify-center"
+                    >
+                      <div className="w-16 h-16 md:w-24 md:h-24 rounded-2xl md:rounded-3xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center mb-4 md:mb-7 shadow-[0_0_30px_rgba(16,185,129,0.2)] shrink-0">
+                        <Crown className="w-8 h-8 md:w-12 md:h-12 text-emerald-300" />
+                      </div>
+                      <p className="text-emerald-100/70 text-sm font-bold tracking-wider mb-2">EXPERT QUESTION BANK</p>
+                      <h3 className="text-2xl md:text-3xl font-black text-white mb-3 tracking-wide">专家题库</h3>
+                      <div className="text-white mb-5">
+                        {isExpertUnlocked ? (
+                          <span className="inline-flex items-center rounded-full bg-emerald-500/15 border border-emerald-400/30 px-4 py-2 text-sm font-bold text-emerald-100">
+                            专家账号已开通
+                          </span>
+                        ) : (
+                          <>
+                            <span className="text-4xl md:text-5xl font-black">¥{EXPERT_PRICE}</span>
+                            <span className="text-white/60 text-sm ml-2">一次开通</span>
+                          </>
+                        )}
+                      </div>
+                      <div className="w-full rounded-2xl bg-white/10 border border-white/10 px-4 py-4 mb-4 text-left">
+                        <div className="mb-4 rounded-xl bg-emerald-500/10 border border-emerald-400/20 px-3 py-2 text-sm font-medium text-emerald-100">
+                          {isExpertUnlocked ? '你已拥有专家题库权限，题库内容添加后会在这里开放。' : '题库内容稍后添加，系统已保留专家题库入口。'}
+                        </div>
+                        {!isExpertUnlocked && (
+                          <div className="flex items-start gap-3">
+                            <MessageCircle className="w-5 h-5 text-emerald-300 mt-0.5 shrink-0" />
+                            <div className="min-w-0">
+                              <p className="text-white font-bold text-sm md:text-base">支付方式：联系管理员</p>
+                              <p className="text-emerald-100/80 text-sm md:text-base mt-1 break-all">管理员微信：{ADMIN_WECHAT}</p>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                      {!isExpertUnlocked && (
+                        <button
+                          type="button"
+                          onClick={handleCopyWechat}
+                          className="w-full rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/30 px-4 py-3 text-sm font-bold text-emerald-100 transition-colors"
+                        >
+                          复制管理员微信
+                        </button>
+                      )}
+                      {copyMessage && (
+                        <p className="mt-3 text-sm font-medium text-emerald-200">{copyMessage}</p>
+                      )}
+                    </motion.div>
+                  </ElectricBorder>
+                ) : selectedTrack === 'track3' ? (
                   <ElectricBorder color="#3b82f6" speed={1} chaos={0.12} borderRadius={32} className="cursor-pointer h-full">
                     <motion.div
                       whileHover={{ y: -5 }}
@@ -209,8 +278,7 @@ export default function Selection({
                         <Rocket className="w-8 h-8 md:w-12 md:h-12 text-blue-400" />
                       </div>
                       <h3 className="text-2xl md:text-3xl font-black text-white mb-1 md:mb-3 tracking-wide">开始挑战</h3>
-                       <p className="text-blue-100/80 text-sm md:text-lg mb-3 md:mb-6">初中/高中</p>
-                       <div className="mt-auto inline-flex items-center text-xs md:text-sm font-bold text-blue-300 bg-blue-500/20 px-4 md:px-5 py-2 md:py-2.5 rounded-full border border-blue-500/30">扣除 1 次能量</div>
+                       <p className="text-blue-100/80 text-sm md:text-lg mb-3 md:mb-6">高中</p>
                     </motion.div>
                   </ElectricBorder>
                 ) : (
@@ -227,7 +295,6 @@ export default function Selection({
                         </div>
                         <h3 className="text-2xl md:text-3xl font-black text-white mb-1 md:mb-3 tracking-wide">小学组<span className="text-lg md:text-xl font-bold opacity-80">(Primary)</span></h3>
                         <p className="text-emerald-100/80 text-sm md:text-lg mb-3 md:mb-6">适合 3-6 年级</p>
-                        <div className="mt-auto inline-flex items-center text-xs md:text-sm font-bold text-emerald-300 bg-emerald-500/20 px-4 md:px-5 py-2 md:py-2.5 rounded-full border border-emerald-500/30">扣除 1 次能量</div>
                       </motion.div>
                     </ElectricBorder>
 
@@ -243,7 +310,6 @@ export default function Selection({
                         </div>
                         <h3 className="text-2xl md:text-3xl font-black text-white mb-1 md:mb-3 tracking-wide">初中/高中<span className="text-lg md:text-xl font-bold opacity-80">(Junior/Senior)</span></h3>
                         <p className="text-blue-100/80 text-sm md:text-lg mb-3 md:mb-6">适合 7-12 年级，进阶题库</p>
-                        <div className="mt-auto inline-flex items-center text-xs md:text-sm font-bold text-blue-300 bg-blue-500/20 px-4 md:px-5 py-2 md:py-2.5 rounded-full border border-blue-500/30">扣除 1 次能量</div>
                       </motion.div>
                     </ElectricBorder>
                   </>
@@ -274,9 +340,10 @@ export default function Selection({
             />
             <button 
               onClick={handleAdminEnter}
+              disabled={adminLoading || !adminCode}
               className="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2.5 rounded-xl text-sm font-bold transition-colors shadow-lg"
             >
-              确认
+              {adminLoading ? '验证中' : '确认'}
             </button>
             <button 
               onClick={() => setShowAdmin(false)}

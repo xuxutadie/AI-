@@ -1,0 +1,73 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum LicenseType {
+  PAID_5
+  UNLIMITED_1Y
+  PK_SPECIAL
+  ADMIN
+}
+
+enum PracticeTrack {
+  TRACK1
+  TRACK2
+  TRACK3
+  PK
+}
+
+enum StudentGroup {
+  PRIMARY
+  JUNIOR
+}
+
+model User {
+  id              String           @id @default(cuid())
+  name            String
+  phone           String           @unique
+  school          String
+  grade           String
+  className       String?
+  isExpert        Boolean          @default(false)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  licenseCodes    LicenseCode[]
+  practiceRecords PracticeRecord[]
+}
+
+model LicenseCode {
+  id          String      @id @default(cuid())
+  code        String      @unique
+  type        LicenseType
+  remaining   Int
+  isUsed      Boolean     @default(false)
+  userId      String?
+  user        User?       @relation(fields: [userId], references: [id])
+  activatedAt DateTime?
+  expiresAt   DateTime?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+model PracticeRecord {
+  id             String        @id @default(cuid())
+  userId         String
+  user           User          @relation(fields: [userId], references: [id])
+  licenseCodeId  String?
+  track          PracticeTrack
+  studentGroup   StudentGroup
+  score          Float
+  totalScore     Float
+  questionCount  Int
+  durationSec    Int?
+  resultSummary  Json?
+  createdAt      DateTime      @default(now())
+
+  @@index([userId, createdAt])
+  @@index([track, createdAt])
+}

@@ -24,6 +24,21 @@ export interface AuthStatus {
   code: string;
   type: 'FREE' | 'PAID_5' | 'UNLIMITED_1Y' | 'UNLIMITED' | 'ADMIN' | 'PK_SPECIAL';
   remaining: number;
+  isExpert?: boolean;
+  userId?: string;
+  licenseCodeId?: string;
+  expiresAt?: string | null;
+  user?: UserProfile | null;
+}
+
+export interface UserProfile {
+  id: string;
+  name: string;
+  phone: string;
+  school: string;
+  grade: string;
+  className?: string | null;
+  isExpert?: boolean;
 }
 
 export type PKPlayer = 'left' | 'right';

@@ -1,147 +1,336 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
 import { motion } from 'framer-motion';
-import { ShieldCheck, Copy, Trash2, ArrowLeft, Key } from 'lucide-react';
+import { ArrowLeft, BookOpen, ClipboardList, Copy, FileJson, Key, Loader2, RefreshCw, Search, ShieldCheck, Star, Users } from 'lucide-react';
+import {
+  createLicenseCodes,
+  listLicenseCodes,
+  listPracticeRecords,
+  listUsers,
+  updateUserExpertStatus
+} from '../services/api';
+import type { LicenseCodeRecord, PracticeRecord } from '../services/api';
+import type { UserProfile } from '../types';
 
-interface CodeRecord {
-  id: string;
-  code: string;
-  type: string;
-  createdAt: Date;
-}
+type Tab = 'codes' | 'users' | 'records' | 'expert';
+type UserWithStats = UserProfile & {
+  licenseCodes: LicenseCodeRecord[];
+  _count: { practiceRecords: number };
+};
+
+const licenseTypeLabel: Record<string, string> = {
+  PAID_5: '5次卡',
+  UNLIMITED_1Y: '年卡',
+  ADMIN: '管理员'
+};
 
 export default function AdminPanel({ onExit }: { onExit: () => void }) {
-  const [codes, setCodes] = useState<CodeRecord[]>([]);
+  const [activeTab, setActiveTab] = useState<Tab>('codes');
+  const [codes, setCodes] = useState<LicenseCodeRecord[]>([]);
+  const [users, setUsers] = useState<UserWithStats[]>([]);
+  const [records, setRecords] = useState<PracticeRecord[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [userSearch, setUserSearch] = useState('');
+  const [message, setMessage] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
 
-  const generateCode = (type: '5次' | '1年') => {
-    const prefix = type === '5次' ? 'AI5-' : 'AI1Y-';
-    const randomStr = Math.random().toString(36).substring(2, 8).toUpperCase();
-    const newCode: CodeRecord = {
-      id: Date.now().toString(),
-      code: `${prefix}${randomStr}`,
-      type,
-      createdAt: new Date()
-    };
-    setCodes(prev => [newCode, ...prev]);
+  const filteredUsers = users.filter(user => {
+    const keyword = userSearch.trim().toLowerCase();
+    if (!keyword) return true;
+    return [user.name, user.phone, user.school, user.grade, user.className || '']
+      .some(value => value.toLowerCase().includes(keyword));
+  });
+
+  const loadData = async () => {
+    setLoading(true);
+    setErrorMessage('');
+    try {
+      const [codeRes, userRes, recordRes] = await Promise.all([
+        listLicenseCodes(),
+        listUsers(),
+        listPracticeRecords()
+      ]);
+      setCodes(codeRes.data);
+      setUsers(userRes.data);
+      setRecords(recordRes.data);
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : '后台数据加载失败');
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleCopy = (code: string) => {
-    navigator.clipboard.writeText(code);
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  const handleGenerate = async (type: 'PAID_5' | 'UNLIMITED_1Y') => {
+    setLoading(true);
+    setMessage('');
+    setErrorMessage('');
+    try {
+      const result = await createLicenseCodes(type, 1);
+      setCodes(prev => [...result.data, ...prev]);
+      setMessage(`已生成 ${licenseTypeLabel[type]}：${result.data[0]?.code}`);
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : '授权码生成失败');
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleDelete = (id: string) => {
-    setCodes(prev => prev.filter(c => c.id !== id));
+  const handleCopy = async (code: string) => {
+    await navigator.clipboard.writeText(code);
+    setMessage(`已复制：${code}`);
+  };
+
+  const handleToggleExpert = async (user: UserWithStats) => {
+    setLoading(true);
+    setMessage('');
+    setErrorMessage('');
+    try {
+      const result = await updateUserExpertStatus(user.id, !user.isExpert);
+      setUsers(prev => prev.map(item => item.id === user.id ? result.user : item));
+      setMessage(`${result.user.name} 已${result.user.isExpert ? '升级为专家账号' : '取消专家权限'}`);
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : '专家权限更新失败');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
-    <motion.div 
+    <motion.div
       initial={{ opacity: 0, x: 20 }}
       animate={{ opacity: 1, x: 0 }}
-      className="w-full h-full flex flex-col max-w-5xl mx-auto px-4 md:px-0"
+      className="w-full h-full flex flex-col max-w-6xl mx-auto px-4 md:px-0"
     >
-      {/* Header */}
-      <div className="glass-panel p-6 rounded-2xl flex items-center justify-between mb-8 bg-white/10 border-white/20 text-white shadow-lg mt-4">
-        <div className="flex items-center">
-          <div className="w-12 h-12 rounded-xl bg-white/10 flex items-center justify-center mr-4 shadow-sm border border-white/10">
+      <div className="glass-panel p-4 md:p-6 rounded-2xl flex items-center justify-between mb-5 bg-white/10 border-white/20 text-white shadow-lg mt-4 shrink-0">
+        <div className="flex items-center min-w-0">
+          <div className="w-11 h-11 md:w-12 md:h-12 rounded-xl bg-white/10 flex items-center justify-center mr-3 md:mr-4 shadow-sm border border-white/10 shrink-0">
             <ShieldCheck className="w-6 h-6 text-blue-400" />
           </div>
-          <div>
-            <h1 className="text-2xl font-black tracking-widest drop-shadow-md">后台管理</h1>
-            <p className="text-white/60 text-sm font-medium">授权码生成与分发中心</p>
+          <div className="min-w-0">
+            <h1 className="text-xl md:text-2xl font-black tracking-widest drop-shadow-md">后台管理</h1>
+            <p className="text-white/60 text-xs md:text-sm font-medium">授权码、学员与练习记录管理</p>
           </div>
         </div>
-        <button 
-          onClick={onExit}
-          className="text-white/70 hover:text-white flex items-center transition-colors px-4 py-2 bg-white/5 rounded-lg border border-white/10 hover:bg-white/10"
-        >
-          <ArrowLeft className="w-4 h-4 mr-2" /> 返回系统
-        </button>
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            onClick={loadData}
+            className="p-2 md:px-4 md:py-2 text-white/70 hover:text-white bg-white/5 rounded-lg border border-white/10 hover:bg-white/10 transition-colors"
+            title="刷新"
+          >
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+          </button>
+          <button
+            onClick={onExit}
+            className="text-white/70 hover:text-white flex items-center transition-colors px-3 md:px-4 py-2 bg-white/5 rounded-lg border border-white/10 hover:bg-white/10"
+          >
+            <ArrowLeft className="w-4 h-4 md:mr-2" />
+            <span className="hidden md:inline">返回系统</span>
+          </button>
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8 flex-1 min-h-0">
-        {/* Controls */}
-        <div className="col-span-1 flex flex-col space-y-6">
-          <div className="glass-card p-6 relative overflow-hidden group border-blue-500/30">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/20 rounded-full blur-2xl -mr-10 -mt-10 group-hover:bg-blue-400/30 transition-colors"></div>
-            <h3 className="text-xl font-bold text-white mb-2 relative z-10 drop-shadow-md">基础授权</h3>
-            <p className="text-white/60 text-sm mb-6 relative z-10 font-medium">9.9元 / 5次练习</p>
-            <button 
-              onClick={() => generateCode('5次')}
-              className="w-full py-3 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-xl active:scale-95 transition-all flex items-center justify-center relative z-10 shadow-[0_4px_15px_rgba(37,99,235,0.3)] border border-blue-500/50"
-            >
-              <Key className="w-4 h-4 mr-2" /> 生成 AI5- 授权码
-            </button>
-          </div>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-4 shrink-0">
+        <TabButton active={activeTab === 'codes'} icon={<Key className="w-4 h-4" />} label="授权码" onClick={() => setActiveTab('codes')} />
+        <TabButton active={activeTab === 'users'} icon={<Users className="w-4 h-4" />} label="学员" onClick={() => setActiveTab('users')} />
+        <TabButton active={activeTab === 'records'} icon={<ClipboardList className="w-4 h-4" />} label="记录" onClick={() => setActiveTab('records')} />
+        <TabButton active={activeTab === 'expert'} icon={<BookOpen className="w-4 h-4" />} label="专家题库" onClick={() => setActiveTab('expert')} />
+      </div>
 
-          <div className="glass-card p-6 relative overflow-hidden group border-amber-500/30">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-amber-500/20 rounded-full blur-2xl -mr-10 -mt-10 group-hover:bg-amber-400/30 transition-colors"></div>
-            <h3 className="text-xl font-bold text-white mb-2 relative z-10 drop-shadow-md">高级授权</h3>
-            <p className="text-white/60 text-sm mb-6 relative z-10 font-medium">59.9元 / 1年无限次</p>
-            <button 
-              onClick={() => generateCode('1年')}
-              className="w-full py-3 bg-amber-600 hover:bg-amber-500 text-white font-bold rounded-xl active:scale-95 transition-all flex items-center justify-center relative z-10 shadow-[0_4px_15px_rgba(245,158,11,0.3)] border border-amber-500/50"
-            >
-              <Key className="w-4 h-4 mr-2" /> 生成 AI1Y- 授权码
-            </button>
-          </div>
+      {(message || errorMessage) && (
+        <div className={`mb-4 rounded-xl px-4 py-3 text-sm font-medium border shrink-0 ${errorMessage ? 'bg-red-500/10 text-red-300 border-red-500/30' : 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30'}`}>
+          {errorMessage || message}
         </div>
+      )}
 
-        {/* List */}
-        <div className="col-span-2 glass-card p-6 flex flex-col h-full overflow-hidden">
-          <h3 className="text-xl font-bold text-white mb-6 drop-shadow-md">已生成的授权码</h3>
-          
-          <div className="flex-1 overflow-y-auto pr-2 space-y-3">
-            {codes.length === 0 ? (
-              <div className="h-full flex flex-col items-center justify-center text-white/40">
-                <ShieldCheck className="w-12 h-12 mb-4 opacity-50" />
-                <p className="font-medium">暂无生成的授权码</p>
-              </div>
-            ) : (
-              codes.map(record => (
-                <motion.div 
-                  key={record.id}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, x: -10 }}
-                  className="flex items-center justify-between p-4 bg-white/5 border border-white/10 rounded-xl hover:bg-white/10 hover:border-white/20 transition-colors group shadow-sm"
-                >
-                  <div>
-                    <div className="flex items-center space-x-3 mb-1">
-                      <span className={`px-2 py-0.5 text-xs font-bold rounded-md border ${
-                        record.type === '5次' 
-                          ? 'bg-blue-500/20 text-blue-300 border-blue-500/30' 
-                          : 'bg-amber-500/20 text-amber-300 border-amber-500/30'
-                      }`}>
-                        {record.type}
-                      </span>
-                      <span className="text-white font-mono font-bold tracking-wider">{record.code}</span>
-                    </div>
-                    <div className="text-xs text-white/40 font-medium">
-                      生成时间: {record.createdAt.toLocaleTimeString()}
-                    </div>
-                  </div>
+      {activeTab === 'codes' && (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 flex-1 min-h-0">
+          <div className="space-y-4">
+            <ActionCard title="基础授权" desc="5次练习，可按次扣减" color="blue" onClick={() => handleGenerate('PAID_5')} disabled={loading} />
+            <ActionCard title="高级授权" desc="1年无限次练习" color="amber" onClick={() => handleGenerate('UNLIMITED_1Y')} disabled={loading} />
+          </div>
 
-                  <div className="flex items-center space-x-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <button 
-                      onClick={() => handleCopy(record.code)}
-                      className="p-2 text-white/50 hover:text-blue-400 hover:bg-blue-500/20 rounded-lg transition-colors"
-                      title="复制"
-                    >
+          <div className="lg:col-span-2 glass-card p-5 flex flex-col min-h-0">
+            <PanelTitle title="已生成授权码" count={codes.length} />
+            <div className="flex-1 overflow-y-auto pr-2 space-y-3 custom-scrollbar">
+              {codes.length === 0 ? (
+                <EmptyState text="暂无授权码" />
+              ) : (
+                codes.map(record => (
+                  <div key={record.id} className="flex items-center justify-between gap-3 p-4 bg-white/5 border border-white/10 rounded-xl">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2 mb-1">
+                        <span className="px-2 py-0.5 text-xs font-bold rounded-md border bg-blue-500/20 text-blue-300 border-blue-500/30">
+                          {licenseTypeLabel[record.type] || record.type}
+                        </span>
+                        <span className="text-white font-mono font-bold tracking-wider break-all">{record.code}</span>
+                      </div>
+                      <div className="text-xs text-white/45 font-medium">
+                        剩余：{record.remaining === 999 ? '无限' : record.remaining} · {record.user ? `绑定：${record.user.name} ${record.user.phone}` : '未绑定'}
+                      </div>
+                    </div>
+                    <button onClick={() => handleCopy(record.code)} className="p-2 text-white/50 hover:text-blue-400 hover:bg-blue-500/20 rounded-lg transition-colors shrink-0" title="复制">
                       <Copy className="w-4 h-4" />
                     </button>
-                    <button 
-                      onClick={() => handleDelete(record.id)}
-                      className="p-2 text-white/50 hover:text-red-400 hover:bg-red-500/20 rounded-lg transition-colors"
-                      title="删除"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
                   </div>
-                </motion.div>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'users' && (
+        <div className="glass-card p-5 flex flex-col flex-1 min-h-0">
+          <PanelTitle title="学员列表" count={filteredUsers.length} />
+          <div className="relative mb-4 shrink-0">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40" />
+            <input
+              value={userSearch}
+              onChange={(event) => setUserSearch(event.target.value)}
+              placeholder="搜索姓名、手机号、学校或年级"
+              className="w-full bg-white/5 border border-white/10 rounded-xl pl-10 pr-3 py-3 text-sm text-white outline-none transition-all placeholder:text-white/30 focus:border-blue-400/50 focus:bg-white/10 focus:ring-4 focus:ring-blue-500/20"
+            />
+          </div>
+          <div className="flex-1 overflow-y-auto pr-2 space-y-3 custom-scrollbar">
+            {filteredUsers.length === 0 ? (
+              <EmptyState text="暂无学员注册" />
+            ) : (
+              filteredUsers.map(user => (
+                <div key={user.id} className="grid grid-cols-1 md:grid-cols-[1.1fr_1.6fr_0.8fr_auto] gap-3 p-4 bg-white/5 border border-white/10 rounded-xl">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-white font-bold">{user.name}</span>
+                      {user.isExpert && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-400/30 text-emerald-200 text-xs font-bold">
+                          <Star className="w-3 h-3" />
+                          专家
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-white/50 text-sm">{user.phone}</div>
+                  </div>
+                  <div className="text-white/70 text-sm">
+                    {user.school} · {user.grade}{user.className ? ` · ${user.className}` : ''}
+                  </div>
+                  <div className="text-blue-200 text-sm font-medium md:text-right">
+                    练习 {user._count.practiceRecords} 次
+                  </div>
+                  <button
+                    onClick={() => handleToggleExpert(user)}
+                    disabled={loading}
+                    className={`h-10 px-4 rounded-xl text-sm font-bold border transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${user.isExpert ? 'bg-white/5 text-white/60 border-white/10 hover:text-white hover:bg-white/10' : 'bg-emerald-600 hover:bg-emerald-500 text-white border-emerald-500/50'}`}
+                  >
+                    {user.isExpert ? '取消专家' : '升级专家'}
+                  </button>
+                </div>
               ))
             )}
           </div>
         </div>
-      </div>
+      )}
+
+      {activeTab === 'records' && (
+        <div className="glass-card p-5 flex flex-col flex-1 min-h-0">
+          <PanelTitle title="练习记录" count={records.length} />
+          <div className="flex-1 overflow-y-auto pr-2 space-y-3 custom-scrollbar">
+            {records.length === 0 ? (
+              <EmptyState text="暂无练习记录" />
+            ) : (
+              records.map(record => (
+                <div key={record.id} className="grid grid-cols-1 md:grid-cols-[1.2fr_1fr_1fr] gap-3 p-4 bg-white/5 border border-white/10 rounded-xl">
+                  <div>
+                    <div className="text-white font-bold">{record.user?.name || '未知学员'}</div>
+                    <div className="text-white/50 text-sm">{record.user?.phone}</div>
+                  </div>
+                  <div className="text-white/70 text-sm">
+                    {record.track} · {record.studentGroup}
+                  </div>
+                  <div className="text-amber-200 text-sm font-bold md:text-right">
+                    {record.score}/{record.totalScore} 分
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'expert' && (
+        <div className="glass-card p-5 flex flex-col flex-1 min-h-0">
+          <PanelTitle title="专家题库通道" count={0} />
+          <div className="flex-1 overflow-y-auto pr-2 custom-scrollbar">
+            <div className="min-h-[320px] flex flex-col items-center justify-center text-center px-4">
+              <div className="w-16 h-16 rounded-2xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center mb-5">
+                <FileJson className="w-8 h-8 text-emerald-300" />
+              </div>
+              <h3 className="text-xl font-black text-white mb-2">专家题库内容待添加</h3>
+              <p className="max-w-xl text-white/60 text-sm md:text-base leading-relaxed mb-5">
+                这里已预留专家题库管理入口，后续可以把付费题目接入到专家题库数据文件，或继续扩展为后台在线录入。
+              </p>
+              <div className="w-full max-w-xl rounded-2xl bg-white/5 border border-white/10 p-4 text-left">
+                <div className="text-white/50 text-xs font-bold mb-2">预留添加位置</div>
+                <div className="font-mono text-sm text-emerald-100 break-all">src/data/expertQuestions.json</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </motion.div>
+  );
+}
+
+function TabButton({ active, icon, label, onClick }: { active: boolean; icon: ReactNode; label: string; onClick: () => void }) {
+  return (
+    <button
+      onClick={onClick}
+      className={`h-11 rounded-xl flex items-center justify-center gap-2 text-sm font-bold border transition-colors ${active ? 'bg-blue-600 text-white border-blue-400/50' : 'bg-white/5 text-white/60 border-white/10 hover:text-white hover:bg-white/10'}`}
+    >
+      {icon}
+      {label}
+    </button>
+  );
+}
+
+function ActionCard({ title, desc, color, onClick, disabled }: { title: string; desc: string; color: 'blue' | 'amber'; onClick: () => void; disabled: boolean }) {
+  const buttonClass = {
+    blue: 'bg-blue-600 hover:bg-blue-500 border-blue-500/50',
+    amber: 'bg-amber-600 hover:bg-amber-500 border-amber-500/50'
+  }[color];
+
+  return (
+    <div className="glass-card p-5">
+      <h3 className="text-lg font-bold text-white mb-1">{title}</h3>
+      <p className="text-white/60 text-sm mb-4">{desc}</p>
+      <button
+        onClick={onClick}
+        disabled={disabled}
+        className={`w-full py-3 text-white font-bold rounded-xl active:scale-95 transition-all flex items-center justify-center border disabled:opacity-50 disabled:cursor-not-allowed ${buttonClass}`}
+      >
+        {disabled ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Key className="w-4 h-4 mr-2" />}
+        生成授权码
+      </button>
+    </div>
+  );
+}
+
+function PanelTitle({ title, count }: { title: string; count: number }) {
+  return (
+    <div className="flex items-center justify-between mb-4 shrink-0">
+      <h3 className="text-xl font-bold text-white drop-shadow-md">{title}</h3>
+      <span className="text-white/50 text-sm">共 {count} 条</span>
+    </div>
+  );
+}
+
+function EmptyState({ text }: { text: string }) {
+  return (
+    <div className="h-full min-h-[240px] flex flex-col items-center justify-center text-white/40">
+      <ShieldCheck className="w-12 h-12 mb-4 opacity-50" />
+      <p className="font-medium">{text}</p>
+    </div>
   );
 }
