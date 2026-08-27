@@ -1,0 +1,4 @@
+{
+  "build_command": "npm run zeabur:build",
+  "start_command": "npm run zeabur:start"
+}

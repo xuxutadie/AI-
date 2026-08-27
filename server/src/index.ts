@@ -1,4 +1,6 @@
 import 'dotenv/config';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import express, { Request, Response, NextFunction } from 'express';
 import cors from 'cors';
 import { Prisma, LicenseType, PracticeTrack, StudentGroup } from '@prisma/client';
@@ -15,8 +17,11 @@ import {
 } from './schemas';
 
 const app = express();
-const port = Number(process.env.SERVER_PORT || 3001);
+const port = Number(process.env.PORT || process.env.SERVER_PORT || 3001);
 const adminPassword = process.env.ADMIN_PASSWORD;
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const clientDistDir = path.resolve(__dirname, '../../dist');
 
 app.use(cors());
 app.use(express.json({ limit: '2mb' }));
@@ -449,6 +454,16 @@ app.get('/api/practice-records', requireAdmin, async (req, res, next) => {
   } catch (error) {
     return next(error);
   }
+});
+
+app.use(express.static(clientDistDir));
+
+app.use((req, res, next) => {
+  if (req.method !== 'GET' || req.path.startsWith('/api')) {
+    return next();
+  }
+
+  return res.sendFile(path.join(clientDistDir, 'index.html'));
 });
 
 app.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {

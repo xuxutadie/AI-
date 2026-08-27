@@ -6,12 +6,16 @@
   "scripts": {
     "dev": "vite",
     "dev:server": "tsx watch server/src/index.ts",
+    "start": "node --import tsx server/src/index.ts",
     "start:server": "tsx server/src/index.ts",
     "build:server": "tsc --noEmit -p tsconfig.server.json",
     "build": "tsc && vite build",
+    "zeabur:build": "npm run prisma:generate && npm run build && npm run build:server",
+    "zeabur:start": "npm run prisma:deploy && npm start",
     "preview": "vite preview",
     "prisma:generate": "prisma generate --schema server/prisma/schema.prisma",
     "prisma:migrate": "prisma migrate dev --schema server/prisma/schema.prisma",
+    "prisma:deploy": "prisma migrate deploy --schema server/prisma/schema.prisma",
     "prisma:studio": "prisma studio --schema server/prisma/schema.prisma"
   },
   "dependencies": {
@@ -23,8 +27,10 @@
     "lucide-react": "^0.292.0",
     "mammoth": "^1.12.0",
     "ogl": "^1.0.11",
+    "prisma": "^6.19.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
+    "tsx": "^4.23.12",
     "zod": "^4.4.3"
   },
   "devDependencies": {
@@ -35,9 +41,7 @@
     "@vitejs/plugin-react": "^4.2.0",
     "autoprefixer": "^10.4.16",
     "postcss": "^8.4.31",
-    "prisma": "^6.19.0",
     "tailwindcss": "^3.3.5",
-    "tsx": "^4.23.12",
     "typescript": "^5.2.2",
     "vite": "^5.0.0"
   }

@@ -1,6 +1,6 @@
 import type { AuthStatus, UserProfile } from '../types';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:3001/api';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
 const ADMIN_PASSWORD_KEY = 'ai_quiz_admin_password';
 
 interface ApiErrorBody {

@@ -1,6 +1,6 @@
 ﻿﻿﻿﻿﻿import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { LogOut, Zap, GraduationCap, Rocket, Settings, ArrowLeft, Brain, Target, Crown, MessageCircle } from 'lucide-react';
+import { LogOut, GraduationCap, Rocket, Settings, ArrowLeft, Brain, Target, Crown, MessageCircle } from 'lucide-react';
 import { AuthStatus } from '../types';
 import ElectricBorder from './ElectricBorder';
 import { adminLogin } from '../services/api';
@@ -121,16 +121,7 @@ export default function Selection({
       animate={{ opacity: 1, scale: 1 }}
       className="w-full h-full flex flex-col px-4 md:px-0"
     >
-      <nav className="flex items-center justify-between glass-panel bg-white/20 text-white px-6 py-4 rounded-2xl mb-4 md:mb-8 mt-4 shrink-0">
-        <div className="flex items-center space-x-4">
-          <div className="bg-amber-400/20 text-amber-300 px-4 py-2 rounded-full flex items-center font-bold text-sm tracking-wider border border-amber-400/30">
-            <Zap className="w-4 h-4 mr-2 shrink-0" />
-            <span className="truncate max-w-[120px] md:max-w-none">剩余能量：{authStatus?.remaining === 999 ? '无限' : authStatus?.remaining}</span>
-          </div>
-          <div className="text-white/90 text-sm font-medium hidden md:block">
-            类型：{authStatus?.type === 'PAID_5' ? '次卡' : '年卡'}
-          </div>
-        </div>
+      <nav className="flex items-center justify-end glass-panel bg-white/20 text-white px-6 py-4 rounded-2xl mb-4 md:mb-8 mt-4 shrink-0">
         <button onClick={onLogout} className="text-white/80 hover:text-white transition-colors flex items-center text-sm font-medium bg-white/10 px-4 py-2 rounded-xl hover:bg-white/20 shrink-0">
           <LogOut className="w-4 h-4 md:mr-2" />
           <span className="hidden md:inline">退出登录</span>
