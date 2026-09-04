@@ -1,12 +1,36 @@
 ﻿﻿﻿﻿﻿import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { LogOut, GraduationCap, Rocket, Settings, ArrowLeft, Brain, Target, Crown, MessageCircle } from 'lucide-react';
+import { LogOut, GraduationCap, Rocket, Settings, ArrowLeft, Brain, Crown, MessageCircle, type LucideIcon } from 'lucide-react';
 import { AuthStatus } from '../types';
 import ElectricBorder from './ElectricBorder';
 import { adminLogin } from '../services/api';
 
 type PracticeTrack = 'track1' | 'track2' | 'track3';
 type SelectableTrack = PracticeTrack | 'expert';
+
+type CardStyle = {
+  title: string;
+  subtitle: string;
+  color: string;
+  icon: LucideIcon;
+  iconColor: string;
+  bgColor: string;
+  borderColor: string;
+  shadowColor: string;
+  energyColor: string;
+  energyBg: string;
+  energyBorder: string;
+};
+
+type StageCard = CardStyle & {
+  id: 'primary' | 'junior' | 'senior';
+  group: 'primary' | 'junior';
+  track: PracticeTrack;
+};
+
+type ExpertCard = CardStyle & {
+  id: 'expert';
+};
 
 const EXPERT_PRICE = '49.9';
 const ADMIN_WECHAT = 'XXXXXXXXX';
@@ -29,37 +53,41 @@ export default function Selection({
   const [copyMessage, setCopyMessage] = useState('');
   const isExpertUnlocked = authStatus.type === 'ADMIN' || Boolean(authStatus.isExpert);
 
-  const tracks = [
+  const tracks: Array<StageCard | ExpertCard> = [
     {
-      id: 'track1',
-      title: '赛道一',
-      subtitle: '基础知识训练',
+      id: 'primary',
+      title: '小学',
+      subtitle: '小学组题库整合',
       color: '#8b5cf6',
-      icon: Brain,
+      icon: GraduationCap,
       iconColor: 'text-purple-400',
       bgColor: 'bg-purple-500/20',
       borderColor: 'border-purple-400/30',
       shadowColor: 'shadow-[0_0_30px_rgba(139,92,246,0.2)]',
       energyColor: 'text-purple-300',
       energyBg: 'bg-purple-500/20',
-      energyBorder: 'border-purple-500/30'
+      energyBorder: 'border-purple-500/30',
+      group: 'primary',
+      track: 'track1'
     },
     {
-      id: 'track2',
-      title: '赛道二',
-      subtitle: '工具应用问答',
+      id: 'junior',
+      title: '初中',
+      subtitle: '初中组题库整合',
       color: '#f59e0b',
-      icon: Target,
+      icon: Brain,
       iconColor: 'text-amber-400',
       bgColor: 'bg-amber-500/20',
       borderColor: 'border-amber-400/30',
       shadowColor: 'shadow-[0_0_30px_rgba(245,158,11,0.2)]',
       energyColor: 'text-amber-300',
       energyBg: 'bg-amber-500/20',
-      energyBorder: 'border-amber-500/30'
+      energyBorder: 'border-amber-500/30',
+      group: 'junior',
+      track: 'track2'
     },
     {
-      id: 'track3',
+      id: 'senior',
       title: '高中',
       subtitle: '高中综合挑战',
       color: '#3b82f6',
@@ -70,7 +98,9 @@ export default function Selection({
       shadowColor: 'shadow-[0_0_30px_rgba(59,130,246,0.2)]',
       energyColor: 'text-blue-300',
       energyBg: 'bg-blue-500/20',
-      energyBorder: 'border-blue-500/30'
+      energyBorder: 'border-blue-500/30',
+      group: 'junior',
+      track: 'track3'
     },
     {
       id: 'expert',
@@ -119,7 +149,7 @@ export default function Selection({
     <motion.div 
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
-      className="w-full h-full flex flex-col px-4 md:px-0"
+      className="w-full min-h-full flex flex-col px-4 md:h-full md:px-0"
     >
       <nav className="flex items-center justify-end glass-panel bg-white/20 text-white px-6 py-4 rounded-2xl mb-4 md:mb-8 mt-4 shrink-0">
         <button onClick={onLogout} className="text-white/80 hover:text-white transition-colors flex items-center text-sm font-medium bg-white/10 px-4 py-2 rounded-xl hover:bg-white/20 shrink-0">
@@ -128,7 +158,7 @@ export default function Selection({
         </button>
       </nav>
 
-      <div className="flex-1 flex flex-col items-center justify-center py-2 md:py-4 min-h-0 relative">
+      <div className="flex flex-col items-center justify-center py-2 md:flex-1 md:py-4 md:min-h-0 relative">
         <AnimatePresence mode="wait">
           {!selectedTrack ? (
             <motion.div
@@ -136,11 +166,11 @@ export default function Selection({
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: 20 }}
-              className="w-full h-full flex flex-col items-center overflow-y-auto custom-scrollbar pr-2"
+              className="w-full flex flex-col items-center md:h-full md:overflow-y-auto md:custom-scrollbar md:pr-2"
             >
-              <h2 className="text-2xl md:text-3xl font-black text-white mb-6 md:mb-8 text-center">选择赛道</h2>
+              <h2 className="text-2xl md:text-3xl font-black text-white mb-6 md:mb-8 text-center">选择学段</h2>
               
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 md:gap-6 w-full max-w-7xl flex-1 min-h-0">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 w-full max-w-5xl md:flex-1 md:min-h-0">
                 {tracks.map((track) => (
                   <ElectricBorder 
                     key={track.id}
@@ -148,14 +178,18 @@ export default function Selection({
                     speed={1} 
                     chaos={0.12} 
                     borderRadius={32} 
-                    className="cursor-pointer h-full"
+                    className="cursor-pointer min-h-[180px] md:h-full"
                   >
                     <motion.div
                       whileHover={{ y: -5 }}
                       whileTap={{ scale: 0.95 }}
                       onClick={() => {
-                        setSelectedTrack(track.id as SelectableTrack);
                         setCopyMessage('');
+                        if (track.id === 'expert') {
+                          setSelectedTrack('expert');
+                          return;
+                        }
+                        onStart(track.group, track.track);
                       }}
                       className="w-full h-full p-4 md:p-6 group flex flex-col items-center text-center justify-center relative overflow-hidden"
                     >
@@ -187,7 +221,7 @@ export default function Selection({
                     className="text-white/70 hover:text-white flex items-center text-sm font-medium transition-colors"
                   >
                     <ArrowLeft className="w-4 h-4 mr-2" />
-                    返回赛道选择
+                    返回学段选择
                   </button>
                   <div className="w-24"></div>
                 </div>

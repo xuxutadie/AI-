@@ -251,19 +251,22 @@ export default function Quiz({
     const usedIds: string[] = usedIdsRaw ? JSON.parse(usedIdsRaw) : [];
 
     if (track === 'track1') {
+      // 小学入口：合并原赛道一小学组和原小学组题库
       filtered = filtered.filter(q => 
-        (group === 'primary' && q.group === 'track1_primary') ||
-        (group === 'junior' && q.group === 'track1_junior')
+        (group === 'primary' && (q.group === 'track1_primary' || q.group === 'primary')) ||
+        (group === 'junior' && (q.group === 'track1_junior' || q.group === 'junior'))
       );
     } else if (track === 'track3') {
+      // 高中入口：使用高中题库，当前数据集中主要为 track3_junior
       filtered = filtered.filter(q => 
         (group === 'primary' && q.group === 'track3_primary') ||
         (group === 'junior' && q.group === 'track3_junior')
       );
     } else {
+      // 初中入口：合并原赛道一初中组和原初中组题库
       filtered = filtered.filter(q =>
-        (group === 'primary' && q.group === 'primary') ||
-        (group === 'junior' && q.group === 'junior')
+        (group === 'primary' && (q.group === 'track1_primary' || q.group === 'primary')) ||
+        (group === 'junior' && (q.group === 'track1_junior' || q.group === 'junior'))
       );
     }
 
@@ -331,8 +334,8 @@ export default function Quiz({
       [...singleQs, ...multiQs, ...fillQs].forEach(q => q.points = 5);
 
       selectedQuestions = removeDuplicates([...singleQs, ...multiQs, ...fillQs]);
-    } else if (track === 'track2') {
-      // 赛道2：单选10道、多选10道、判断10道、填空10道、简答2道
+    } else {
+      // 小学、初中：合并题库后统一为 10单选、10多选、10判断、10填空、2简答
       const singlePool = filtered.filter(q => q.type === 'single');
       const multiPool = filtered.filter(q => q.type === 'multiple');
       const boolPool = filtered.filter(q => q.type === 'boolean');
@@ -349,22 +352,6 @@ export default function Quiz({
       shortQs.forEach(q => q.points = 10);
 
       selectedQuestions = removeDuplicates([...singleQs, ...multiQs, ...boolQs, ...fillQs, ...shortQs]);
-    } else {
-      // 赛道1：单选10道、多选5道、判断5道、主观题1道
-      const singlePool = filtered.filter(q => q.type === 'single');
-      const multiPool = filtered.filter(q => q.type === 'multiple');
-      const boolPool = filtered.filter(q => q.type === 'boolean');
-      const shortPool = filtered.filter(q => q.type === 'short_answer');
-
-      const singleQs = selectRandomQuestions(singlePool, 10);
-      const multiQs = selectRandomQuestions(multiPool, 5);
-      const boolQs = selectRandomQuestions(boolPool, 5);
-      const shortQs = selectRandomQuestions(shortPool, 1);
-
-      [...singleQs, ...multiQs, ...boolQs].forEach(q => q.points = 2);
-      shortQs.forEach(q => q.points = 60);
-
-      selectedQuestions = removeDuplicates([...singleQs, ...multiQs, ...boolQs, ...shortQs]);
     }
 
     if (selectedQuestions.length === 0) {
@@ -684,9 +671,8 @@ export default function Quiz({
   };
 
   const getTypeLabel = (type: string) => {
-    // 赛道一的主观题显示为"主观题"，赛道二显示为"简答题"
     if (type === 'short_answer') {
-      return track === 'track1' ? '主观题' : '简答题';
+      return '简答题';
     }
     const map: Record<string, string> = {
       single: '单选题',
@@ -703,8 +689,8 @@ export default function Quiz({
     if (track === 'track3') {
       // 高中：单选(25%)+多选(25%)+填空(50%) = 100分
       return { perQuestion: 5, count: 20, total: 100 };
-    } else if (track === 'track2') {
-      // 赛道二：10单选(2分) + 10多选(2分) + 10判断(2分) + 10填空(2分) + 2简答(10分) = 100分
+    } else {
+      // 小学、初中：10单选(2分) + 10多选(2分) + 10判断(2分) + 10填空(2分) + 2简答(10分) = 100分
       const scoreMap: Record<string, number> = {
         single: 2,
         multiple: 2,
@@ -718,26 +704,6 @@ export default function Quiz({
         boolean: 10,
         short_answer: 2,
         fill_in_the_blanks: 10
-      };
-      const perQuestion = scoreMap[type] || 2;
-      const count = countMap[type] || 1;
-      const total = perQuestion * count;
-      return { perQuestion, count, total };
-    } else {
-      // 赛道一：10单选(2分) + 5多选(2分) + 5判断(2分) + 1简答(60分) = 100分
-      const scoreMap: Record<string, number> = {
-        single: 2,
-        multiple: 2,
-        boolean: 2,
-        short_answer: 60,
-        fill_in_the_blanks: 2
-      };
-      const countMap: Record<string, number> = {
-        single: 10,
-        multiple: 5,
-        boolean: 5,
-        short_answer: 1,
-        fill_in_the_blanks: 0
       };
       const perQuestion = scoreMap[type] || 2;
       const count = countMap[type] || 1;
