@@ -151,7 +151,7 @@ export default function Selection({
       animate={{ opacity: 1, scale: 1 }}
       className="w-full min-h-full flex flex-col px-4 md:h-full md:px-0"
     >
-      <nav className="flex items-center justify-end glass-panel bg-white/20 text-white px-6 py-4 rounded-2xl mb-4 md:mb-8 mt-4 shrink-0">
+      <nav className="flex items-center justify-end text-white py-1 mb-3 md:mb-5 mt-1 shrink-0">
         <button onClick={onLogout} className="text-white/80 hover:text-white transition-colors flex items-center text-sm font-medium bg-white/10 px-4 py-2 rounded-xl hover:bg-white/20 shrink-0">
           <LogOut className="w-4 h-4 md:mr-2" />
           <span className="hidden md:inline">退出登录</span>
@@ -166,7 +166,7 @@ export default function Selection({
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: 20 }}
-              className="w-full flex flex-col items-center md:h-full md:overflow-y-auto md:custom-scrollbar md:pr-2"
+              className="w-full flex flex-col items-center"
             >
               <h2 className="text-2xl md:text-3xl font-black text-white mb-6 md:mb-8 text-center">选择学段</h2>
               

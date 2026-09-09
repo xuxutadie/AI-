@@ -179,7 +179,7 @@ export default function App() {
         </div>
       )}
 
-      <div className={`relative z-10 w-full min-w-0 ${currentScreen === 'selection' ? 'max-w-6xl overflow-x-hidden overflow-y-auto md:overflow-hidden' : 'max-w-4xl'} h-full max-h-[900px] flex flex-col p-4 md:p-8 transition-all duration-500 ${currentScreen === 'auth' ? 'overflow-x-hidden overflow-y-auto md:overflow-visible custom-scrollbar' : ''}`}>
+      <div className={`relative z-10 w-full min-w-0 ${currentScreen === 'selection' ? 'max-w-6xl overflow-x-hidden overflow-y-auto selection-scroll' : 'max-w-4xl'} h-full max-h-[900px] flex flex-col p-4 md:p-8 transition-all duration-500 ${currentScreen === 'auth' ? 'overflow-x-hidden overflow-y-auto md:overflow-visible custom-scrollbar' : ''}`}>
         {currentScreen === 'auth' && <Auth onAuthSuccess={handleAuthSuccess} />}
         {currentScreen === 'auth' && (
           <div className="md:hidden w-full max-w-[500px] mx-auto mt-6 mb-4 shrink-0">
