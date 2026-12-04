@@ -43,6 +43,14 @@ export interface UserProfile {
 
 export type PKPlayer = 'left' | 'right';
 
+export type PracticeTrack = 'track1' | 'track2' | 'track3' | 'pk';
+
+export interface PKMatchResult {
+  winner: PKPlayer | 'draw';
+  scores: Record<PKPlayer, number>;
+  answeredCounts: Record<PKPlayer, number>;
+}
+
 export interface PKState {
   currentPlayer: PKPlayer;
   leftScore: number;

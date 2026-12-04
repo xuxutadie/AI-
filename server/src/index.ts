@@ -263,6 +263,15 @@ app.post('/api/practice/start', async (req, res, next) => {
       return sendError(res, 403, 'TRACK_NOT_ALLOWED', '该授权码仅支持 PK 赛');
     }
 
+    // 管理员通过独立入口进入，绑定学员接口只接受专项码和有效年卡参加 PK。
+    if (
+      parsed.data.track === 'pk' &&
+      licenseCode.type !== LicenseType.PK_SPECIAL &&
+      licenseCode.type !== LicenseType.UNLIMITED_1Y
+    ) {
+      return sendError(res, 403, 'TRACK_NOT_ALLOWED', '双人 PK 赛需要 PK 专项码或有效年卡');
+    }
+
     if (licenseCode.type === LicenseType.PAID_5 && licenseCode.remaining <= 0) {
       return sendError(res, 409, 'LICENSE_DEPLETED', '剩余次数不足');
     }

@@ -31,6 +31,8 @@ export interface LicenseCodeRecord {
   user?: UserProfile | null;
 }
 
+export type IssuableLicenseType = 'PAID_5' | 'UNLIMITED_1Y' | 'PK_SPECIAL';
+
 export interface PracticeRecord {
   id: string;
   track: 'TRACK1' | 'TRACK2' | 'TRACK3' | 'PK';
@@ -135,7 +137,7 @@ export async function savePracticeRecord(input: {
   });
 }
 
-export async function createLicenseCodes(type: 'PAID_5' | 'UNLIMITED_1Y', count = 1) {
+export async function createLicenseCodes(type: IssuableLicenseType, count = 1) {
   return apiRequest<{ data: LicenseCodeRecord[] }>('/license-codes', {
     method: 'POST',
     headers: getAdminHeaders(),

@@ -9,7 +9,7 @@ import {
   listUsers,
   updateUserExpertStatus
 } from '../services/api';
-import type { LicenseCodeRecord, PracticeRecord } from '../services/api';
+import type { IssuableLicenseType, LicenseCodeRecord, PracticeRecord } from '../services/api';
 import type { UserProfile } from '../types';
 
 type Tab = 'codes' | 'users' | 'records' | 'expert';
@@ -21,6 +21,7 @@ type UserWithStats = UserProfile & {
 const licenseTypeLabel: Record<string, string> = {
   PAID_5: '5次卡',
   UNLIMITED_1Y: '年卡',
+  PK_SPECIAL: 'PK 专项码',
   ADMIN: '管理员'
 };
 
@@ -64,7 +65,7 @@ export default function AdminPanel({ onExit }: { onExit: () => void }) {
     loadData();
   }, []);
 
-  const handleGenerate = async (type: 'PAID_5' | 'UNLIMITED_1Y') => {
+  const handleGenerate = async (type: IssuableLicenseType) => {
     setLoading(true);
     setMessage('');
     setErrorMessage('');
@@ -147,10 +148,11 @@ export default function AdminPanel({ onExit }: { onExit: () => void }) {
       )}
 
       {activeTab === 'codes' && (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 flex-1 min-h-0">
-          <div className="space-y-4">
+        <div className="grid grid-cols-1 auto-rows-max gap-5 flex-1 min-h-0 overflow-y-auto custom-scrollbar lg:grid-cols-3 lg:auto-rows-fr lg:overflow-hidden">
+          <div className="space-y-4 lg:overflow-y-auto custom-scrollbar">
             <ActionCard title="基础授权" desc="5次练习，可按次扣减" color="blue" onClick={() => handleGenerate('PAID_5')} disabled={loading} />
             <ActionCard title="高级授权" desc="1年无限次练习" color="amber" onClick={() => handleGenerate('UNLIMITED_1Y')} disabled={loading} />
+            <ActionCard title="PK 专项授权" desc="专用于双人 PK 对战，不限场次" color="rose" onClick={() => handleGenerate('PK_SPECIAL')} disabled={loading} />
           </div>
 
           <div className="lg:col-span-2 glass-card p-5 flex flex-col min-h-0">
@@ -247,7 +249,7 @@ export default function AdminPanel({ onExit }: { onExit: () => void }) {
                     <div className="text-white/50 text-sm">{record.user?.phone}</div>
                   </div>
                   <div className="text-white/70 text-sm">
-                    {record.track} · {record.studentGroup}
+                    {record.track === 'PK' ? '双人 PK' : record.track} · {record.studentGroup}
                   </div>
                   <div className="text-amber-200 text-sm font-bold md:text-right">
                     {record.score}/{record.totalScore} 分
@@ -295,10 +297,11 @@ function TabButton({ active, icon, label, onClick }: { active: boolean; icon: Re
   );
 }
 
-function ActionCard({ title, desc, color, onClick, disabled }: { title: string; desc: string; color: 'blue' | 'amber'; onClick: () => void; disabled: boolean }) {
+function ActionCard({ title, desc, color, onClick, disabled }: { title: string; desc: string; color: 'blue' | 'amber' | 'rose'; onClick: () => void; disabled: boolean }) {
   const buttonClass = {
     blue: 'bg-blue-600 hover:bg-blue-500 border-blue-500/50',
-    amber: 'bg-amber-600 hover:bg-amber-500 border-amber-500/50'
+    amber: 'bg-amber-600 hover:bg-amber-500 border-amber-500/50',
+    rose: 'bg-rose-700 hover:bg-rose-600 border-rose-500/50'
   }[color];
 
   return (

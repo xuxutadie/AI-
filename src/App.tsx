@@ -1,14 +1,18 @@
 import { useState, useEffect } from 'react';
+import { ChevronDown } from 'lucide-react';
 import Background from './components/Background';
 import Auth from './components/Auth';
+import FrameworkPanel from './components/FrameworkPanel';
 import Selection from './components/Selection';
 import Quiz from './components/Quiz';
+import PKQuiz from './components/PKQuiz';
+import PKResult from './components/PKResult';
 import Result from './components/Result';
 import AdminPanel from './components/AdminPanel';
-import { AuthStatus, Question } from './types';
+import type { AuthStatus, PKMatchResult, PracticeTrack, Question } from './types';
 import { clearAdminPassword, refreshAuthStatus, savePracticeRecord, startPractice } from './services/api';
 
-type Screen = 'auth' | 'selection' | 'quiz' | 'result' | 'admin';
+type Screen = 'auth' | 'selection' | 'quiz' | 'result' | 'pk_result' | 'admin';
 
 const whiteListEvents = [
   '全国青少年人工智能大赛',
@@ -23,25 +27,24 @@ const whiteListEvents = [
   '全国青少年信息素养大赛'
 ];
 
-function WhiteListEventsPanel({ className = '' }: { className?: string }) {
+function WhiteListEventsPanel() {
   return (
-    <div className={`bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-4 md:p-5 shadow-2xl w-full ${className}`}>
-      <h3 className="text-white font-bold text-base md:text-lg mb-4 flex items-center justify-center gap-2 border-b border-white/10 pb-3">
-        <span className="w-1.5 h-4 bg-blue-400 rounded-full"></span>
-        2026 AI 相关白名单赛事
-      </h3>
-      <div className="flex flex-col gap-2.5 max-h-[60vh] overflow-y-auto pr-2 custom-scrollbar">
-        {whiteListEvents.map((item, index) => (
-          <button
-            key={index}
-            className="text-center w-full text-sm text-blue-100/80 hover:text-white bg-white/5 hover:bg-white/10 border border-transparent hover:border-white/20 rounded-xl px-4 py-3 transition-all duration-300 group relative overflow-hidden"
-          >
-            <span className="relative z-10 line-clamp-2 leading-snug">{item}</span>
-            <div className="absolute inset-0 bg-gradient-to-r from-blue-500/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-          </button>
-        ))}
-      </div>
-    </div>
+    <footer className="mx-auto mt-8 w-full max-w-xl rounded-xl border border-white/20 bg-slate-950/80 px-4 lg:mt-12 lg:max-w-none">
+      <details className="group">
+        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded text-sm font-medium text-slate-300 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300">
+          2026 AI 相关白名单赛事
+          <ChevronDown aria-hidden="true" className="h-4 w-4 shrink-0 group-open:rotate-180" />
+        </summary>
+        <ul className="grid gap-x-10 gap-y-3 pb-2 text-sm leading-relaxed text-slate-300 sm:grid-cols-2">
+          {whiteListEvents.map(item => (
+            <li key={item} className="flex items-baseline gap-2">
+              <span className="h-1 w-1 shrink-0 rounded-full bg-sky-300" aria-hidden="true" />
+              {item}
+            </li>
+          ))}
+        </ul>
+      </details>
+    </footer>
   );
 }
 
@@ -49,7 +52,8 @@ export default function App() {
   const [currentScreen, setCurrentScreen] = useState<Screen>('auth');
   const [authStatus, setAuthStatus] = useState<AuthStatus | null>(null);
   const [selectedGroup, setSelectedGroup] = useState<'primary' | 'junior' | null>(null);
-  const [track, setTrack] = useState<'track1' | 'track2' | 'track3' | null>(null);
+  const [track, setTrack] = useState<PracticeTrack | null>(null);
+  const [pkResult, setPkResult] = useState<PKMatchResult | null>(null);
   const [score, setScore] = useState<number>(0);
   const [totalQuestions, setTotalQuestions] = useState<number>(0);
   const [questionResults, setQuestionResults] = useState<{
@@ -93,7 +97,7 @@ export default function App() {
     setCurrentScreen('selection');
   };
 
-  const handleStartQuiz = async (group: 'primary' | 'junior', selectedTrack: 'track1' | 'track2' | 'track3') => {
+  const handleStartQuiz = async (group: 'primary' | 'junior', selectedTrack: PracticeTrack) => {
     if (authStatus?.remaining !== undefined && authStatus.remaining <= 0) {
       alert('您的能量已耗尽，请重新激活！');
       setCurrentScreen('auth');
@@ -161,6 +165,11 @@ export default function App() {
     setCurrentScreen('result');
   };
 
+  const handleFinishPK = (result: PKMatchResult) => {
+    setPkResult(result);
+    setCurrentScreen('pk_result');
+  };
+
   const handleLogout = () => {
     localStorage.removeItem('ai_quiz_auth');
     clearAdminPassword();
@@ -172,39 +181,57 @@ export default function App() {
     <div className="relative w-full h-screen overflow-hidden flex items-center justify-center">
       <Background />
 
-      {/* 右侧赛事列表 (仅在授权页显示) */}
-      {currentScreen === 'auth' && (
-        <div className="hidden md:flex absolute right-4 lg:right-12 top-24 bottom-12 z-10 w-[280px] md:w-[350px] lg:w-[420px] xl:w-[480px] flex-col gap-3 animate-fadeIn [animation-delay:300ms] [animation-fill-mode:both] items-center justify-center">
-          <WhiteListEventsPanel />
-        </div>
-      )}
-
-      <div className={`relative z-10 w-full min-w-0 ${currentScreen === 'selection' ? 'max-w-6xl overflow-x-hidden overflow-y-auto selection-scroll' : 'max-w-4xl'} h-full max-h-[900px] flex flex-col p-4 md:p-8 transition-all duration-500 ${currentScreen === 'auth' ? 'overflow-x-hidden overflow-y-auto md:overflow-visible custom-scrollbar' : ''}`}>
-        {currentScreen === 'auth' && <Auth onAuthSuccess={handleAuthSuccess} />}
-        {currentScreen === 'auth' && (
-          <div className="md:hidden w-full max-w-[500px] mx-auto mt-6 mb-4 shrink-0">
+      {currentScreen === 'auth' ? (
+        <main className="relative z-10 h-full w-full overflow-x-hidden overflow-y-auto custom-scrollbar">
+          <div className="mx-auto flex min-h-full w-full max-w-6xl flex-col px-5 py-6 sm:px-8 sm:py-8 lg:px-10">
+            <div className="mx-auto grid w-full max-w-xl flex-1 content-start gap-4 lg:max-w-none lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:content-center lg:items-center lg:gap-12 xl:gap-16">
+              <div className="min-w-0">
+                <header className="mb-4 lg:mb-7">
+                  <h1 className="text-[1.8rem] font-bold leading-[1.16] tracking-tight text-white drop-shadow-[0_2px_6px_rgba(2,6,23,0.75)] sm:text-4xl sm:leading-[1.2] lg:text-[2.75rem] xl:text-[3.15rem]">
+                    <span className="block">青少年人工智能</span>
+                    <span className="block">核心素养练习系统</span>
+                  </h1>
+                </header>
+                <FrameworkPanel />
+              </div>
+              <Auth onAuthSuccess={handleAuthSuccess} />
+            </div>
             <WhiteListEventsPanel />
           </div>
-        )}
-        {currentScreen === 'selection' && (
-          <Selection 
-            authStatus={authStatus!} 
-            onStart={handleStartQuiz} 
-            onLogout={handleLogout}
-            onAdmin={() => setCurrentScreen('admin')}
-          />
-        )}
-        {currentScreen === 'quiz' && selectedGroup && track && (
-          <Quiz 
-            group={selectedGroup} 
-            track={track as 'track1' | 'track2' | 'track3'}
-            onFinish={handleFinishQuiz} 
-            onExit={() => setCurrentScreen('selection')} 
-          />
-        )}
-        {currentScreen === 'result' && <Result score={score} total={totalQuestions} questionResults={questionResults} onRetry={() => setCurrentScreen('selection')} />}
-        {currentScreen === 'admin' && <AdminPanel onExit={() => setCurrentScreen('selection')} />}
-      </div>
+        </main>
+      ) : (
+        <div className={'relative z-10 flex h-full max-h-[900px] w-full min-w-0 flex-col p-4 transition-all duration-500 md:p-8 ' + (currentScreen === 'selection' ? 'max-w-6xl overflow-x-hidden overflow-y-auto selection-scroll' : currentScreen === 'quiz' && track === 'pk' ? 'max-w-7xl' : 'max-w-4xl')}>
+          {currentScreen === 'selection' && (
+            <Selection
+              authStatus={authStatus!}
+              onStart={handleStartQuiz}
+              onLogout={handleLogout}
+              onAdmin={() => setCurrentScreen('admin')}
+            />
+          )}
+          {currentScreen === 'quiz' && selectedGroup && track && (
+            track === 'pk' ? (
+              <PKQuiz
+                group={selectedGroup}
+                onFinish={handleFinishPK}
+                onExit={() => setCurrentScreen('selection')}
+              />
+            ) : (
+              <Quiz
+                group={selectedGroup}
+                track={track}
+                onFinish={handleFinishQuiz}
+                onExit={() => setCurrentScreen('selection')}
+              />
+            )
+          )}
+          {currentScreen === 'pk_result' && pkResult && (
+            <PKResult result={pkResult} onBack={() => setCurrentScreen('selection')} />
+          )}
+          {currentScreen === 'result' && <Result score={score} total={totalQuestions} questionResults={questionResults} onRetry={() => setCurrentScreen('selection')} />}
+          {currentScreen === 'admin' && <AdminPanel onExit={() => setCurrentScreen('selection')} />}
+        </div>
+      )}
     </div>
   );
 }
