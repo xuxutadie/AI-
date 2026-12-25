@@ -180,6 +180,12 @@ export default function Quiz({
       );
     }
 
+    // 初中练习需要回顾部分小学衔接知识点：单独保留小学池，仅初中入口启用。
+    const enablePrimaryReview = track === 'track2' && group === 'junior';
+    const primaryReviewPool = enablePrimaryReview
+      ? (questionsData as Question[]).filter(q => q.group === 'track1_primary' || q.group === 'primary')
+      : [];
+
     // 辅助函数：从数组中随机选择指定数量的不重复题目（基于题目正文去重），并优先避开历史题目
     const selectRandomQuestions = (pool: Question[], count: number): Question[] => {
       // 1. 先根据题目文本进行初步去重，确保同一次测试不会出现文本完全相同的题
@@ -212,6 +218,86 @@ export default function Quiz({
       }
       return selected;
     };
+
+    // 初中卷小学衔接题占比：每类客观题约 20%（10 题中约 2 题），简答题量少暂不强制混入。
+    const PRIMARY_REVIEW_RATIO = 0.2;
+
+    // 与 selectRandomQuestions 相同的排序口径：题干去重后，优先未在近期历史中出现的题。
+    const orderCandidates = (pool: Question[]): Question[] => {
+      const uniqueByText: Question[] = [];
+      const seenTexts = new Set<string>();
+      for (const q of pool) {
+        const cleanText = q.question.trim();
+        if (!seenTexts.has(cleanText)) {
+          seenTexts.add(cleanText);
+          uniqueByText.push(q);
+        }
+      }
+      const freshPool = uniqueByText.filter(q => !usedIds.includes(q.id));
+      const usedPool = uniqueByText.filter(q => usedIds.includes(q.id));
+      return [
+        ...[...freshPool].sort(() => Math.random() - 0.5),
+        ...[...usedPool].sort(() => Math.random() - 0.5),
+      ];
+    };
+
+    // 初中分层抽题：先按比例取小学衔接题，再取初中题；跨池按 id/题干去重，题量不足时自动互补。
+    const selectJuniorWithReview = (
+      juniorPool: Question[],
+      primaryPool: Question[],
+      count: number,
+    ): Question[] => {
+      const juniorOrder = orderCandidates(juniorPool);
+      const primaryOrder = orderCandidates(primaryPool);
+      const reviewTarget = Math.min(primaryOrder.length, Math.round(count * PRIMARY_REVIEW_RATIO));
+      const mainTarget = count - reviewTarget;
+
+      const chosen: Question[] = [];
+      const chosenIds = new Set<string>();
+      const chosenTexts = new Set<string>();
+      const pushUnique = (q: Question): boolean => {
+        const cleanText = q.question.trim().replace(/\s+/g, '');
+        if (chosenIds.has(q.id) || chosenTexts.has(cleanText)) return false;
+        chosenIds.add(q.id);
+        chosenTexts.add(cleanText);
+        chosen.push(q);
+        return true;
+      };
+
+      let reviewPicked = 0;
+      for (const q of primaryOrder) {
+        if (reviewPicked >= reviewTarget) break;
+        if (pushUnique(q)) reviewPicked += 1;
+      }
+
+      let mainPicked = 0;
+      for (const q of juniorOrder) {
+        if (mainPicked >= mainTarget) break;
+        if (pushUnique(q)) mainPicked += 1;
+      }
+
+      // 若某一池因去重或题量不足没取够，用另一池的剩余题目补足，保证总题量稳定。
+      if (chosen.length < count) {
+        for (const q of juniorOrder) {
+          if (chosen.length >= count) break;
+          pushUnique(q);
+        }
+      }
+      if (chosen.length < count) {
+        for (const q of primaryOrder) {
+          if (chosen.length >= count) break;
+          pushUnique(q);
+        }
+      }
+
+      return chosen.slice(0, count);
+    };
+
+    // 仅初中入口启用小学衔接分层；其他学段沿用原随机抽题。
+    const pickByType = (mainPool: Question[], reviewPool: Question[], count: number): Question[] =>
+      enablePrimaryReview
+        ? selectJuniorWithReview(mainPool, reviewPool, count)
+        : selectRandomQuestions(mainPool, count);
 
     // 辅助函数：根据题目ID或内容去重
     const removeDuplicates = (questions: Question[]): Question[] => {
@@ -253,11 +339,20 @@ export default function Quiz({
       // 旧题库中有些简答题缺少参考答案，无法评分，也无法正确触发游戏奖励。
       const shortPool = filtered.filter(q => q.type === 'short_answer' && String(q.answer ?? '').trim().length > 0);
 
-      const singleQs = selectRandomQuestions(singlePool, 10);
-      const multiQs = selectRandomQuestions(multiPool, 10);
-      const boolQs = selectRandomQuestions(boolPool, 10);
-      const fillQs = selectRandomQuestions(fillPool, 10);
-      const shortQs = selectRandomQuestions(shortPool, 2);
+      // 小学衔接题按相同题型分别准备。
+      const primarySinglePool = primaryReviewPool.filter(q => q.type === 'single');
+      const primaryMultiPool = primaryReviewPool.filter(q => q.type === 'multiple');
+      const primaryBoolPool = primaryReviewPool.filter(q => q.type === 'boolean');
+      const primaryFillPool = primaryReviewPool.filter(q => q.type === 'fill_in_the_blanks');
+      const primaryShortPool = primaryReviewPool.filter(
+        q => q.type === 'short_answer' && String(q.answer ?? '').trim().length > 0,
+      );
+
+      const singleQs = pickByType(singlePool, primarySinglePool, 10);
+      const multiQs = pickByType(multiPool, primaryMultiPool, 10);
+      const boolQs = pickByType(boolPool, primaryBoolPool, 10);
+      const fillQs = pickByType(fillPool, primaryFillPool, 10);
+      const shortQs = pickByType(shortPool, primaryShortPool, 2);
 
       [...singleQs, ...multiQs, ...boolQs, ...fillQs].forEach(q => q.points = 2);
       shortQs.forEach(q => q.points = 10);

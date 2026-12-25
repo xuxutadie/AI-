@@ -5,12 +5,14 @@ import {
   activateSchema,
   adminLoginSchema,
   createLicenseSchema,
+  loginSchema,
   practiceRecordSchema,
   refreshAuthSchema,
   registerSchema,
   startPracticeSchema,
   updateUserExpertSchema
 } from './schemas';
+import { createPkRoomRouter, type PkResultSink } from './pk-room-server';
 
 interface AppRuntime {
   getAdminPassword: () => string | undefined;
@@ -65,6 +67,43 @@ function buildAuthStatus(licenseCode: LicenseWithUser) {
     isExpert: Boolean(licenseCode.user?.isExpert),
     user: licenseCode.user
   };
+}
+
+function compactName(name: string): string {
+  return name.replace(/\s+/g, '');
+}
+
+function isLicenseUsable(license: LicenseWithUser, now: Date): boolean {
+  return license.remaining > 0 && (!license.expiresAt || license.expiresAt >= now);
+}
+
+// 同一学员名下可能有多张码：优先年卡/次卡等可用于普通练习的授权，再比较有效期与剩余次数。
+function pickLoginLicense(licenses: LicenseWithUser[], now: Date): LicenseWithUser | null {
+  const usable = licenses.filter(license => license.userId && isLicenseUsable(license, now));
+  if (!usable.length) return null;
+
+  const typeRank = (type: LicenseType): number => {
+    if (type === 'UNLIMITED_1Y') return 0;
+    if (type === 'PAID_5') return 1;
+    if (type === 'PK_SPECIAL') return 2;
+    return 3;
+  };
+  const farFuture = Number.MAX_SAFE_INTEGER;
+  return usable.sort((a, b) => {
+    const byType = typeRank(a.type) - typeRank(b.type);
+    if (byType !== 0) return byType;
+    const aExpire = a.expiresAt ? a.expiresAt.getTime() : farFuture;
+    const bExpire = b.expiresAt ? b.expiresAt.getTime() : farFuture;
+    if (bExpire !== aExpire) return bExpire - aExpire;
+    if (b.remaining !== a.remaining) return b.remaining - a.remaining;
+    return b.updatedAt.getTime() - a.updatedAt.getTime();
+  })[0];
+}
+
+function describeLicenseIssue(licenses: LicenseWithUser[], now: Date): 'EXPIRED' | 'DEPLETED' | 'NONE' {
+  if (licenses.some(license => license.expiresAt && license.expiresAt < now)) return 'EXPIRED';
+  if (licenses.some(license => license.remaining <= 0)) return 'DEPLETED';
+  return 'NONE';
 }
 
 function requireAdmin(req: Request, res: Response, next: NextFunction) {
@@ -178,6 +217,45 @@ api.post('/api/auth/activate', async (req, res) => {
     return sendError(res, 409, 'LICENSE_DEPLETED', '该授权码次数已用完');
   }
   return sendError(res, 409, 'LICENSE_NOT_BOUND', '授权状态已变化，请重新激活');
+});
+
+api.post('/api/auth/login', async (req, res) => {
+  const parsed = loginSchema.safeParse(req.body);
+  if (!parsed.success) {
+    return sendError(res, 422, 'VALIDATION_ERROR', '请填写手机号和姓名', parsed.error.flatten());
+  }
+
+  const store = getRuntime(res).createStore();
+  const user = await store.findUserByPhone(parsed.data.phone);
+  if (!user) {
+    return sendError(res, 404, 'USER_NOT_FOUND', '未找到该手机号，请先填写学员信息注册激活');
+  }
+
+  if (compactName(user.name) !== compactName(parsed.data.name)) {
+    return sendError(res, 401, 'NAME_MISMATCH', '姓名与该手机号的注册信息不一致，请核对后重试，或联系老师');
+  }
+
+  const now = new Date();
+  const licenses = await store.listLicensesByUser(user.id);
+  const active = pickLoginLicense(licenses, now);
+  if (active) {
+    return res.json({ authStatus: buildAuthStatus(active) });
+  }
+
+  // 老学员身份核验通过，但名下授权已用完/过期：前端只需引导输入新授权码，不再重填资料。
+  return res.json({
+    needActivation: true,
+    reason: describeLicenseIssue(licenses, now),
+    user: {
+      id: user.id,
+      name: user.name,
+      phone: user.phone,
+      school: user.school,
+      grade: user.grade,
+      className: user.className,
+      isExpert: user.isExpert
+    }
+  });
 });
 
 api.post('/api/auth/admin-login', (req, res) => {
@@ -325,6 +403,37 @@ export function createApp(runtime: AppRuntime, configureFrontend?: (app: Express
     next();
   });
   app.use(api);
+
+  // 联网 PK 房间为内存状态；房间结束时把每人成绩复用写入 PracticeRecord（track=PK）。
+  const pkResultSink: PkResultSink = {
+    savePkResults: async entries => {
+      const store = runtime.createStore();
+      for (const entry of entries) {
+        // 未关联学员账号（如管理员测试局）不写练习记录。
+        if (!entry.userId) continue;
+        await store.createPractice({
+          userId: entry.userId,
+          licenseCodeId: entry.licenseCodeId,
+          track: 'PK',
+          studentGroup: entry.group === 'primary' ? 'PRIMARY' : 'JUNIOR',
+          score: entry.score,
+          totalScore: entry.totalScore,
+          questionCount: entry.questionCount,
+          durationSec: entry.durationSec ?? undefined,
+          resultSummary: {
+            mode: 'online-multi',
+            roomCode: entry.roomCode,
+            seed: entry.seed,
+            rank: entry.rank,
+            playerCount: entry.playerCount,
+            answeredCount: entry.answeredCount,
+            finished: entry.finished
+          }
+        });
+      }
+    }
+  };
+  app.use('/api', createPkRoomRouter({ getAdminPassword: runtime.getAdminPassword, sink: pkResultSink }));
   configureFrontend?.(app);
 
   app.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {

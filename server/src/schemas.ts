@@ -15,6 +15,11 @@ export const activateSchema = z.object({
   code: z.string().trim().min(4, '请填写授权码').max(60, '授权码过长')
 });
 
+export const loginSchema = z.object({
+  phone: phoneSchema,
+  name: z.string().trim().min(2, '请填写注册时的姓名').max(20, '姓名过长')
+});
+
 export const refreshAuthSchema = z.object({
   userId: z.string().min(1),
   licenseCodeId: z.string().min(1)

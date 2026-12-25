@@ -1,6 +1,9 @@
 import { useEffect, useReducer, useRef, useState } from 'react';
-import { ArrowLeft, Clock, Trophy } from 'lucide-react';
+import { ArrowLeft, Clock, Monitor, MonitorPlay, Trophy, Users } from 'lucide-react';
 import questionsData from '../data/questions.json';
+import OnlinePK from './OnlinePK';
+import TeacherPK from './TeacherPK';
+import type { PkIdentity } from '../services/api';
 import type { PKMatchResult, PKPlayer, Question } from '../types';
 import {
   canPKSubmit,
@@ -45,8 +48,10 @@ const typeLabels: Partial<Record<Question['type'], string>> = {
 
 interface PKQuizProps {
   group: PKGroup;
+  playerName?: string;
   onFinish: (result: PKMatchResult) => void;
   onExit: () => void;
+  identity?: PkIdentity;
 }
 
 type PlayerAction =
@@ -290,6 +295,112 @@ function PKGroupRoom(props: PKQuizProps) {
   );
 }
 
+type PKMode = 'choose' | 'online' | 'local' | 'teacher';
+
+function PKModeChooser({
+  group,
+  onChoose,
+  onExit
+}: {
+  group: PKGroup;
+  onChoose: (mode: PKMode) => void;
+  onExit: () => void;
+}) {
+  return (
+    <div className="flex min-h-0 w-full flex-1 flex-col items-center justify-center gap-5 overflow-y-auto py-4 text-white">
+      <div className="text-center">
+        <h1 className="flex items-center justify-center gap-2 text-2xl font-black sm:text-3xl">
+          <Trophy aria-hidden="true" className="h-7 w-7 text-amber-300" />
+          {PK_RULES[group].title}
+        </h1>
+        <p className="mt-2 text-sm text-white/70">请选择对战方式</p>
+      </div>
+
+      <div className="grid w-full max-w-4xl grid-cols-1 gap-4 md:grid-cols-3">
+        <button
+          type="button"
+          onClick={() => onChoose('online')}
+          className="flex min-h-52 flex-col items-center justify-center gap-3 rounded-3xl border border-amber-300/40 bg-slate-950/70 p-6 text-center transition-colors hover:bg-amber-950/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200"
+        >
+          <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-500/20 border border-amber-400/30">
+            <Users className="h-8 w-8 text-amber-300" />
+          </span>
+          <span className="text-xl font-black">多人联网（推荐）</span>
+          <span className="text-sm leading-relaxed text-white/70">
+            最多 8 人各自用电脑加入房间，答题时只看进度，结束统一公布名次。
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onChoose('local')}
+          className="flex min-h-52 flex-col items-center justify-center gap-3 rounded-3xl border border-sky-300/40 bg-slate-950/70 p-6 text-center transition-colors hover:bg-sky-950/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-200"
+        >
+          <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-sky-500/20 border border-sky-400/30">
+            <Monitor className="h-8 w-8 text-sky-300" />
+          </span>
+          <span className="text-xl font-black">本机同屏</span>
+          <span className="text-sm leading-relaxed text-white/70">
+            只有一台电脑时使用，左右分屏两人轮流作答（可能看到对方屏幕）。
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onChoose('teacher')}
+          className="flex min-h-52 flex-col items-center justify-center gap-3 rounded-3xl border border-emerald-300/40 bg-slate-950/70 p-6 text-center transition-colors hover:bg-emerald-950/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-200"
+        >
+          <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-500/20 border border-emerald-400/30">
+            <MonitorPlay className="h-8 w-8 text-emerald-300" />
+          </span>
+          <span className="text-xl font-black">教师看板</span>
+          <span className="text-sm leading-relaxed text-white/70">
+            老师输入房间号和管理密码，实时查看全班进度、分数，并可开始或提前收卷。
+          </span>
+        </button>
+      </div>
+
+      <button
+        type="button"
+        onClick={onExit}
+        className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/20 px-4 text-sm font-semibold text-white/80 transition-colors hover:bg-white/10"
+      >
+        <ArrowLeft className="h-4 w-4" />
+        返回学段选择
+      </button>
+    </div>
+  );
+}
+
 export default function PKQuiz(props: PKQuizProps) {
-  return <PKGroupRoom key={props.group} {...props} />;
+  const [mode, setMode] = useState<PKMode>(() => {
+    // 刷新恢复：若存在未结束的联网房间会话，直接回到联网对局。
+    try {
+      return localStorage.getItem('pk_session_v2') ? 'online' : 'choose';
+    } catch {
+      return 'choose';
+    }
+  });
+
+  if (mode === 'local') {
+    return <PKGroupRoom key={props.group} {...props} />;
+  }
+
+  if (mode === 'teacher') {
+    return <TeacherPK onExit={props.onExit} onBack={() => setMode('choose')} />;
+  }
+
+  if (mode === 'online') {
+    return (
+      <OnlinePK
+        group={props.group}
+        defaultName={props.playerName}
+        identity={props.identity}
+        onExit={props.onExit}
+        onBack={() => setMode('choose')}
+      />
+    );
+  }
+
+  return <PKModeChooser group={props.group} onChoose={setMode} onExit={props.onExit} />;
 }

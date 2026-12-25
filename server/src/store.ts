@@ -81,6 +81,7 @@ export interface QuizStore {
   findUserByPhone(phone: string): Promise<UserRecord | null>;
   findLicenseByCode(code: string): Promise<LicenseWithUser | null>;
   findLicenseById(id: string): Promise<LicenseWithUser | null>;
+  listLicensesByUser(userId: string): Promise<LicenseWithUser[]>;
   // 条件不满足时返回 null，由 API 按最新状态给出具体错误。
   activateLicense(id: string, userId: string, now: Date, yearExpiresAt: Date): Promise<LicenseWithUser | null>;
   consumePractice(id: string, userId: string, now: Date): Promise<LicenseWithUser | null>;

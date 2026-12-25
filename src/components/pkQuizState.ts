@@ -115,6 +115,61 @@ export function createPKDecks(
   return decks;
 }
 
+// 把房间种子字符串稳定映射成 32 位随机种子（两台设备生成同一套题）。
+function hashRoomSeed(seed: string): number {
+  let hash = 1779033703 ^ seed.length;
+  for (let i = 0; i < seed.length; i += 1) {
+    hash = Math.imul(hash ^ seed.charCodeAt(i), 3432918353);
+    hash = (hash << 13) | (hash >>> 19);
+  }
+  return hash >>> 0;
+}
+
+function seededRandom(seed: string): () => number {
+  let a = hashRoomSeed(seed);
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/**
+ * 联网 PK：按房间种子生成单套共享试题（题序、选项顺序两端一致）。
+ * 题量与本机 PK 每一方相同：10 单选/10 多选/10 判断/10 填空/2 简答。
+ */
+export function createPKSharedDeck(
+  bank: Question[],
+  group: PKGroup,
+  seed: string
+): Question[] | null {
+  const random = seededRandom(seed);
+  const pool = bank.filter(question => question.group === group);
+  const deck: Question[] = [];
+  const usedText = new Set<string>();
+  const usedIds = new Set<string>();
+
+  for (const { type, quantity, points } of questionPlan) {
+    const candidates = shuffle(pool.filter(question => question.type === type), random);
+    let picked = 0;
+    for (const question of candidates) {
+      const text = question.question.normalize('NFKC').replace(/\s+/g, '');
+      if (!text || usedText.has(text) || usedIds.has(question.id) || !isUsableQuestion(question)) continue;
+
+      usedText.add(text);
+      usedIds.add(question.id);
+      deck.push({ ...question, points });
+      picked += 1;
+      if (picked === quantity) break;
+    }
+    if (picked !== quantity) return null;
+  }
+
+  return deck;
+}
+
 export function isPKTextQuestion(question?: Question): boolean {
   return question?.type === 'fill_in_the_blanks' || question?.type === 'short_answer';
 }
@@ -279,6 +334,53 @@ export function reducePKMatch(state: PKMatchState, action: PKAction): PKMatchSta
   }
 
   return { ...next, turns: { ...next.turns, [side]: updatedTurn } };
+}
+
+export interface PKProgressSnapshot {
+  index: number;
+  answers: string[];
+  scoreTenths: number;
+  answeredCount: number;
+  finished: boolean;
+}
+
+// 联网模式：用共享题卷初始化本机状态，并可按刷新前保存的进度快照恢复。
+// 总剩余时间以服务器结束时间校准；单题计时在恢复时重新给满，避免刷新误判超时。
+export function createOnlineMatchState(
+  deck: Question[],
+  baseRemainingMs: number,
+  snapshot?: PKProgressSnapshot | null,
+  at: number = performance.now()
+): PKMatchState {
+  const safeBase = Math.max(0, baseRemainingMs);
+  const state = createPKMatchState({ left: deck, right: deck }, safeBase, at);
+  // 联网模式只驱动 left；right 占位并结束，解除同屏引擎的互相暂停。
+  state.turns.right.phase = 'finished';
+
+  if (snapshot) {
+    const total = deck.length;
+    const index = Number.isFinite(snapshot.index)
+      ? Math.max(0, Math.min(total, Math.round(snapshot.index)))
+      : 0;
+    const finished = Boolean(snapshot.finished) || index >= total;
+    state.turns.left = {
+      ...state.turns.left,
+      index: finished ? total : index,
+      answers: finished ? [] : Array.isArray(snapshot.answers) ? snapshot.answers.slice(0, 20) : [],
+      scoreTenths: Number.isFinite(snapshot.scoreTenths)
+        ? Math.max(0, Math.min(1000, Math.round(snapshot.scoreTenths)))
+        : 0,
+      answeredCount: Number.isFinite(snapshot.answeredCount)
+        ? Math.max(0, Math.min(total, Math.round(snapshot.answeredCount)))
+        : 0,
+      phase: finished ? 'finished' : 'answering',
+      baseRemainingMs: safeBase,
+      turnRemainingMs: finished ? null : textTimeLimit(deck[index]),
+      feedback: null
+    };
+  }
+
+  return state;
 }
 
 export function getPKMatchResult(state: PKMatchState): PKMatchResult | null {

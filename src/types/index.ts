@@ -49,6 +49,8 @@ export interface PKMatchResult {
   winner: PKPlayer | 'draw';
   scores: Record<PKPlayer, number>;
   answeredCounts: Record<PKPlayer, number>;
+  // 联网对战时用于把“左方/右方”替换成学员昵称；本机同屏不传。
+  names?: Partial<Record<PKPlayer, string>>;
 }
 
 export interface PKState {

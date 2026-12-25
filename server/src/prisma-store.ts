@@ -16,6 +16,11 @@ export function createPrismaStore(prisma: PrismaClient): QuizStore {
     findUserByPhone: (phone) => prisma.user.findUnique({ where: { phone } }),
     findLicenseByCode: (code) => prisma.licenseCode.findUnique({ where: { code }, include: { user: true } }),
     findLicenseById: (id) => prisma.licenseCode.findUnique({ where: { id }, include: { user: true } }),
+    listLicensesByUser: (userId) => prisma.licenseCode.findMany({
+      where: { userId },
+      include: { user: true },
+      orderBy: { updatedAt: 'desc' }
+    }),
     activateLicense: (id, userId, now, yearExpiresAt) => prisma.$transaction(async (tx) => {
       // 在同一次写入中检查归属与有效性，并保留首次激活时间和有效期。
       const updated = await tx.$queryRaw<{ id: string }[]>`

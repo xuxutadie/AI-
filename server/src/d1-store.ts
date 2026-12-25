@@ -132,6 +132,13 @@ export function createD1Store(db: D1Binding): QuizStore {
       return row ? readJoinedLicense(row) : null;
     },
 
+    async listLicensesByUser(userId: string) {
+      const result = await db.prepare(
+        LICENSE_JOIN + ' WHERE c."userId" = ? ORDER BY c."updatedAt" DESC'
+      ).bind(userId).all<LicenseJoinedRow>();
+      return result.results.map(readJoinedLicense);
+    },
+
     async activateLicense(id: string, userId: string, now: Date, yearExpiresAt: Date) {
       const timestamp = now.toISOString();
       // 绑定、剩余次数、过期时间都在同一次条件更新中检查，避免两个学员同时抢绑。

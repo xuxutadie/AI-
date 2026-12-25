@@ -1,13 +1,25 @@
 import { ArrowLeft, Trophy } from 'lucide-react';
 import type { PKMatchResult, PKPlayer } from '../types';
 
-const players: Array<{ side: PKPlayer; name: string; color: string }> = [
-  { side: 'left', name: '左方', color: 'border-sky-300/40 bg-sky-950/80 text-sky-100' },
-  { side: 'right', name: '右方', color: 'border-rose-300/40 bg-rose-950/80 text-rose-100' },
-];
+const sideColors: Record<PKPlayer, string> = {
+  left: 'border-sky-300/40 bg-sky-950/80 text-sky-100',
+  right: 'border-rose-300/40 bg-rose-950/80 text-rose-100'
+};
 
 export default function PKResult({ result, onBack }: { result: PKMatchResult; onBack: () => void }) {
-  const outcome = result.winner === 'draw' ? '平局' : result.winner === 'left' ? '左方获胜' : '右方获胜';
+  const names: Record<PKPlayer, string> = {
+    left: result.names?.left || '左方',
+    right: result.names?.right || '右方'
+  };
+  const players: Array<{ side: PKPlayer; name: string; color: string }> = [
+    { side: 'left', name: names.left, color: sideColors.left },
+    { side: 'right', name: names.right, color: sideColors.right }
+  ];
+  const outcome = result.winner === 'draw'
+    ? '平局'
+    : result.winner === 'left'
+      ? `${names.left}获胜`
+      : `${names.right}获胜`;
 
   return (
     <div className="flex h-full min-h-0 w-full items-center justify-center overflow-y-auto py-4">

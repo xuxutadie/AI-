@@ -7,12 +7,15 @@ import Selection from './components/Selection';
 import Quiz from './components/Quiz';
 import PKQuiz from './components/PKQuiz';
 import PKResult from './components/PKResult';
+import TeacherPK from './components/TeacherPK';
 import Result from './components/Result';
 import AdminPanel from './components/AdminPanel';
 import type { AuthStatus, PKMatchResult, PracticeTrack, Question } from './types';
 import { clearAdminPassword, refreshAuthStatus, savePracticeRecord, startPractice } from './services/api';
 
-type Screen = 'auth' | 'selection' | 'quiz' | 'result' | 'pk_result' | 'admin';
+type Screen = 'auth' | 'selection' | 'quiz' | 'result' | 'pk_result' | 'pk_teacher' | 'admin';
+
+const PK_ROUTE_KEY = 'ai_quiz_pk_route';
 
 const whiteListEvents = [
   '全国青少年人工智能大赛',
@@ -70,7 +73,27 @@ export default function App() {
     if (saved) {
       const parsed = JSON.parse(saved) as AuthStatus;
       setAuthStatus(parsed);
-      setCurrentScreen('selection');
+
+      // 刷新恢复：若刷新前正在联网 PK，直接回到 PK 容器，由房间会话恢复对局。
+      let restoredPkGroup: 'primary' | 'junior' | null = null;
+      try {
+        const routeRaw = sessionStorage.getItem(PK_ROUTE_KEY);
+        if (routeRaw) {
+          const route = JSON.parse(routeRaw) as { track?: string; group?: string };
+          if (route.track === 'pk' && (route.group === 'primary' || route.group === 'junior')) {
+            restoredPkGroup = route.group;
+          }
+        }
+      } catch {
+        restoredPkGroup = null;
+      }
+      if (restoredPkGroup) {
+        setSelectedGroup(restoredPkGroup);
+        setTrack('pk');
+        setCurrentScreen('quiz');
+      } else {
+        setCurrentScreen('selection');
+      }
 
       if (parsed.userId && parsed.licenseCodeId) {
         refreshAuthStatus({
@@ -79,8 +102,13 @@ export default function App() {
         }).then(data => {
           setAuthStatus(data.authStatus);
           localStorage.setItem('ai_quiz_auth', JSON.stringify(data.authStatus));
-        }).catch(error => {
-          console.warn('授权状态刷新失败', error);
+        }).catch((error: unknown) => {
+          const code = (error as { code?: string } | null)?.code;
+          if (code === 'LICENSE_EXPIRED' || code === 'LICENSE_NOT_BOUND') {
+            setCurrentScreen('auth');
+          } else {
+            console.warn('授权状态刷新失败', error);
+          }
         });
       }
     }
@@ -99,15 +127,15 @@ export default function App() {
   };
 
   const handleStartQuiz = async (group: 'primary' | 'junior', selectedTrack: PracticeTrack) => {
-    if (authStatus?.remaining !== undefined && authStatus.remaining <= 0) {
-      alert('您的能量已耗尽，请重新激活！');
+    if (authStatus?.type !== 'ADMIN' && authStatus?.remaining !== undefined && authStatus.remaining <= 0) {
+      alert('当前授权次数已用完，即将进入续期页面，请输入新的授权码。');
       setCurrentScreen('auth');
       return;
     }
 
     if (authStatus?.type !== 'ADMIN') {
       if (!authStatus?.userId || !authStatus?.licenseCodeId) {
-        alert('授权信息不完整，请重新注册并激活。');
+        alert('登录信息已失效，请重新登录或使用授权码激活。');
         setCurrentScreen('auth');
         return;
       }
@@ -121,7 +149,11 @@ export default function App() {
         setAuthStatus(data.authStatus);
         localStorage.setItem('ai_quiz_auth', JSON.stringify(data.authStatus));
       } catch (error) {
+        const code = (error as { code?: string } | null)?.code;
         alert(error instanceof Error ? error.message : '启动练习失败，请稍后重试');
+        if (['LICENSE_EXPIRED', 'LICENSE_DEPLETED', 'LICENSE_NOT_BOUND'].includes(code || '')) {
+          setCurrentScreen('auth');
+        }
         return;
       }
     }
@@ -129,6 +161,22 @@ export default function App() {
     setSelectedGroup(group);
     setTrack(selectedTrack);
     setCurrentScreen('quiz');
+    if (selectedTrack === 'pk') {
+      try {
+        sessionStorage.setItem(PK_ROUTE_KEY, JSON.stringify({ group, track: 'pk' }));
+      } catch {
+        // ignore
+      }
+    }
+  };
+
+  const handleExitPK = () => {
+    try {
+      sessionStorage.removeItem(PK_ROUTE_KEY);
+    } catch {
+      // ignore
+    }
+    setCurrentScreen('selection');
   };
 
   const handleFinishQuiz = (finalScore: number, total: number, results?: {
@@ -202,7 +250,7 @@ export default function App() {
           </div>
         </main>
       ) : (
-        <div className={'relative z-10 flex h-full max-h-[900px] w-full min-w-0 flex-col p-4 transition-all duration-500 md:p-8 ' + (currentScreen === 'selection' ? 'max-w-6xl overflow-x-hidden overflow-y-auto selection-scroll' : currentScreen === 'quiz' && track === 'pk' ? 'max-w-7xl' : 'max-w-4xl')}>
+        <div className={'relative z-10 flex h-full max-h-[900px] w-full min-w-0 flex-col p-4 transition-all duration-500 md:p-8 ' + (currentScreen === 'selection' ? 'max-w-6xl overflow-x-hidden overflow-y-auto selection-scroll' : ((currentScreen === 'quiz' && track === 'pk') || currentScreen === 'pk_teacher') ? 'max-w-7xl' : 'max-w-4xl')}>
           {currentScreen === 'selection' && (
             <Selection
               authStatus={authStatus!}
@@ -215,8 +263,13 @@ export default function App() {
             track === 'pk' ? (
               <PKQuiz
                 group={selectedGroup}
+                playerName={authStatus?.user?.name}
+                identity={{
+                  userId: authStatus?.userId,
+                  licenseCodeId: authStatus?.licenseCodeId
+                }}
                 onFinish={handleFinishPK}
-                onExit={() => setCurrentScreen('selection')}
+                onExit={handleExitPK}
               />
             ) : (
               <Quiz
@@ -228,10 +281,18 @@ export default function App() {
             )
           )}
           {currentScreen === 'pk_result' && pkResult && (
-            <PKResult result={pkResult} onBack={() => setCurrentScreen('selection')} />
+            <PKResult result={pkResult} onBack={handleExitPK} />
+          )}
+          {currentScreen === 'pk_teacher' && (
+            <TeacherPK onExit={handleExitPK} />
           )}
           {currentScreen === 'result' && <Result score={score} total={totalQuestions} defended={defended} questionResults={questionResults} onRetry={() => setCurrentScreen('selection')} />}
-          {currentScreen === 'admin' && <AdminPanel onExit={() => setCurrentScreen('selection')} />}
+          {currentScreen === 'admin' && (
+            <AdminPanel
+              onExit={() => setCurrentScreen('selection')}
+              onOpenPkTeacher={() => setCurrentScreen('pk_teacher')}
+            />
+          )}
         </div>
       )}
     </div>

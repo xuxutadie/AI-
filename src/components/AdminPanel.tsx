@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowLeft, BookOpen, ClipboardList, Copy, FileJson, Key, Loader2, RefreshCw, Search, ShieldCheck, Star, Users } from 'lucide-react';
+import { ArrowLeft, BookOpen, ClipboardList, Copy, Download, FileJson, Key, Loader2, MonitorPlay, RefreshCw, Search, ShieldCheck, Star, Users } from 'lucide-react';
 import {
   createLicenseCodes,
   listLicenseCodes,
@@ -25,13 +25,15 @@ const licenseTypeLabel: Record<string, string> = {
   ADMIN: '管理员'
 };
 
-export default function AdminPanel({ onExit }: { onExit: () => void }) {
+export default function AdminPanel({ onExit, onOpenPkTeacher }: { onExit: () => void; onOpenPkTeacher?: () => void }) {
   const [activeTab, setActiveTab] = useState<Tab>('codes');
   const [codes, setCodes] = useState<LicenseCodeRecord[]>([]);
   const [users, setUsers] = useState<UserWithStats[]>([]);
   const [records, setRecords] = useState<PracticeRecord[]>([]);
   const [loading, setLoading] = useState(false);
   const [userSearch, setUserSearch] = useState('');
+  const [recordFilter, setRecordFilter] = useState<'all' | 'pk' | 'normal'>('all');
+  const [recordSearch, setRecordSearch] = useState('');
   const [message, setMessage] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
 
@@ -100,6 +102,52 @@ export default function AdminPanel({ onExit }: { onExit: () => void }) {
     }
   };
 
+  const filteredRecords = records.filter(record => {
+    if (recordFilter === 'pk' && record.track !== 'PK') return false;
+    if (recordFilter === 'normal' && record.track === 'PK') return false;
+    const keyword = recordSearch.trim().toLowerCase();
+    if (keyword) {
+      const roomCode = typeof record.resultSummary?.roomCode === 'string' ? record.resultSummary.roomCode : '';
+      const haystack = [record.user?.name, record.user?.phone, roomCode]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase();
+      if (!haystack.includes(keyword)) return false;
+    }
+    return true;
+  });
+
+  const handleExportRecordsCsv = () => {
+    const header = ['时间', '姓名', '手机号', '类型', '学段', '分数', '满分', '答题数', '用时秒', '名次', '房间号', '房间人数'];
+    const rows = filteredRecords.map(record => {
+      const summary = record.resultSummary ?? {};
+      return [
+        new Date(record.createdAt).toLocaleString(),
+        record.user?.name || '',
+        record.user?.phone || '',
+        record.track === 'PK' ? 'PK对战' : record.track,
+        record.studentGroup === 'PRIMARY' ? '小学' : '初中',
+        record.score,
+        record.totalScore,
+        record.questionCount,
+        record.durationSec ?? '',
+        typeof summary.rank === 'number' ? summary.rank : '',
+        typeof summary.roomCode === 'string' ? summary.roomCode : '',
+        typeof summary.playerCount === 'number' ? summary.playerCount : ''
+      ];
+    });
+    const csv = [header, ...rows]
+      .map(cols => cols.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+      .join('\r\n');
+    const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `练习记录_${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <motion.div
       initial={{ opacity: 0, x: 20 }}
@@ -117,6 +165,16 @@ export default function AdminPanel({ onExit }: { onExit: () => void }) {
           </div>
         </div>
         <div className="flex items-center gap-2 shrink-0">
+          {onOpenPkTeacher && (
+            <button
+              onClick={onOpenPkTeacher}
+              className="inline-flex items-center gap-2 px-3 md:px-4 py-2 text-emerald-200 bg-emerald-500/10 rounded-lg border border-emerald-400/30 hover:bg-emerald-500/20 transition-colors text-sm font-bold"
+              title="进入 PK 教师观战看板"
+            >
+              <MonitorPlay className="w-4 h-4" />
+              <span className="hidden md:inline">PK 看板</span>
+            </button>
+          )}
           <button
             onClick={loadData}
             className="p-2 md:px-4 md:py-2 text-white/70 hover:text-white bg-white/5 rounded-lg border border-white/10 hover:bg-white/10 transition-colors"
@@ -237,25 +295,92 @@ export default function AdminPanel({ onExit }: { onExit: () => void }) {
 
       {activeTab === 'records' && (
         <div className="glass-card p-5 flex flex-col flex-1 min-h-0">
-          <PanelTitle title="练习记录" count={records.length} />
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 shrink-0">
+            <PanelTitle title="练习 / PK 记录" count={filteredRecords.length} />
+            <button
+              onClick={handleExportRecordsCsv}
+              disabled={filteredRecords.length === 0}
+              className="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-sm font-bold text-white/80 hover:bg-white/10 disabled:opacity-40"
+            >
+              <Download className="h-4 w-4" /> 导出 CSV
+            </button>
+          </div>
+
+          <div className="mb-4 flex flex-wrap items-center gap-2 shrink-0">
+            {([
+              ['all', '全部'],
+              ['pk', 'PK 对战'],
+              ['normal', '普通练习']
+            ] as const).map(([value, label]) => (
+              <button
+                key={value}
+                onClick={() => setRecordFilter(value)}
+                className={
+                  'h-9 rounded-lg px-3 text-sm font-bold border transition-colors ' +
+                  (recordFilter === value
+                    ? 'bg-blue-600 text-white border-blue-400/50'
+                    : 'bg-white/5 text-white/60 border-white/10 hover:text-white hover:bg-white/10')
+                }
+              >
+                {label}
+              </button>
+            ))}
+            <div className="relative min-w-[14rem] flex-1">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/40" />
+              <input
+                value={recordSearch}
+                onChange={event => setRecordSearch(event.target.value)}
+                placeholder="搜索姓名、手机号或 PK 房间号"
+                className="w-full rounded-xl border border-white/10 bg-white/5 py-2 pl-9 pr-3 text-sm text-white outline-none placeholder:text-white/30 focus:border-blue-400/50 focus:bg-white/10"
+              />
+            </div>
+          </div>
+
           <div className="flex-1 overflow-y-auto pr-2 space-y-3 custom-scrollbar">
-            {records.length === 0 ? (
-              <EmptyState text="暂无练习记录" />
+            {filteredRecords.length === 0 ? (
+              <EmptyState text="暂无符合条件的记录" />
             ) : (
-              records.map(record => (
-                <div key={record.id} className="grid grid-cols-1 md:grid-cols-[1.2fr_1fr_1fr] gap-3 p-4 bg-white/5 border border-white/10 rounded-xl">
-                  <div>
-                    <div className="text-white font-bold">{record.user?.name || '未知学员'}</div>
-                    <div className="text-white/50 text-sm">{record.user?.phone}</div>
+              filteredRecords.map(record => {
+                const summary = record.resultSummary ?? {};
+                const rank = typeof summary.rank === 'number' ? summary.rank : null;
+                const roomCode = typeof summary.roomCode === 'string' ? summary.roomCode : null;
+                const playerCount = typeof summary.playerCount === 'number' ? summary.playerCount : null;
+                const durationText = record.durationSec
+                  ? `${Math.floor(record.durationSec / 60)}分${record.durationSec % 60}秒`
+                  : null;
+                return (
+                  <div key={record.id} className="grid grid-cols-1 gap-3 p-4 bg-white/5 border border-white/10 rounded-xl md:grid-cols-[1.3fr_1.4fr_1fr]">
+                    <div>
+                      <div className="text-white font-bold">{record.user?.name || '未知学员'}</div>
+                      <div className="text-white/50 text-sm">{record.user?.phone}</div>
+                      <div className="text-white/35 text-xs">{new Date(record.createdAt).toLocaleString()}</div>
+                    </div>
+                    <div className="text-white/70 text-sm">
+                      {record.track === 'PK' ? (
+                        <span className="flex flex-wrap items-center gap-2">
+                          <span className="rounded-md border border-rose-400/30 bg-rose-500/15 px-2 py-0.5 text-xs font-bold text-rose-200">
+                            多人 PK
+                          </span>
+                          {rank !== null && (
+                            <span className="font-bold text-amber-200">第 {rank} 名</span>
+                          )}
+                          {playerCount !== null && <span className="text-white/50">{playerCount} 人房</span>}
+                          {roomCode && <span className="font-mono text-white/45">房号 {roomCode}</span>}
+                          {durationText && <span className="text-white/45">用时 {durationText}</span>}
+                        </span>
+                      ) : (
+                        <span>
+                          {record.track} · {record.studentGroup === 'PRIMARY' ? '小学' : '初中'}
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-amber-200 text-sm font-bold md:text-right">
+                      {record.score}/{record.totalScore} 分
+                      <div className="text-white/45 text-xs font-medium">答 {record.questionCount} 题</div>
+                    </div>
                   </div>
-                  <div className="text-white/70 text-sm">
-                    {record.track === 'PK' ? '双人 PK' : record.track} · {record.studentGroup}
-                  </div>
-                  <div className="text-amber-200 text-sm font-bold md:text-right">
-                    {record.score}/{record.totalScore} 分
-                  </div>
-                </div>
-              ))
+                );
+              })
             )}
           </div>
         </div>
