@@ -1,7 +1,6 @@
 import { useEffect, useReducer, useRef, useState } from 'react';
-import { ArrowLeft, Clock, Loader2, Trophy } from 'lucide-react';
+import { ArrowLeft, Clock, Trophy } from 'lucide-react';
 import questionsData from '../data/questions.json';
-import { scoreWithAI } from '../services/aiScoring';
 import type { PKMatchResult, PKPlayer, Question } from '../types';
 import {
   canPKSubmit,
@@ -18,7 +17,6 @@ import {
 import type { PKAction, PKGroup, PKMatchState } from './pkQuizState';
 
 const TIMER_INTERVAL_MS = 200;
-const SCORING_TIMEOUT_MS = 20_000;
 
 const sideStyles = {
   left: {
@@ -51,12 +49,6 @@ interface PKQuizProps {
   onExit: () => void;
 }
 
-interface ScoreRequest {
-  questionId: string;
-  timer: number;
-  settled: boolean;
-}
-
 type PlayerAction =
   | { type: 'select'; value: string }
   | { type: 'write'; value: string }
@@ -84,7 +76,6 @@ function PlayerPanel({
   const finished = turn.phase === 'finished';
   const locked = paused || turn.phase !== 'answering';
   const textQuestion = isPKTextQuestion(question);
-  const isScoring = turn.phase === 'scoring';
   const feedback = turn.feedback;
   const options: [string, string][] = question?.type === 'boolean'
     ? [['对', '正确'], ['错', '错误']]
@@ -92,8 +83,7 @@ function PlayerPanel({
   const status = finished
     ? turn.baseRemainingMs === 0 ? '基础时间已用完' : '已完成答题'
     : paused ? '对方正在答文字题，本方暂停'
-      : isScoring ? '正在评分'
-        : feedback ? '本题获得 ' + feedback.points + ' 分' : null;
+      : feedback ? '本题获得 ' + feedback.points + ' 分' : null;
 
   return (
     <section
@@ -159,7 +149,7 @@ function PlayerPanel({
                   value={turn.answers[0] ?? ''}
                   onChange={event => onAction(side, question.id, { type: 'write', value: event.target.value })}
                   disabled={locked}
-                  placeholder="输入填空答案"
+                  placeholder="填写答案，可用同义词"
                   className="w-full rounded-xl border border-white/20 bg-black/25 px-3 py-2 text-base outline-none placeholder:text-white/50 focus-visible:ring-2 focus-visible:ring-sky-300 disabled:opacity-70"
                 />
               )
@@ -194,8 +184,7 @@ function PlayerPanel({
           <footer className="border-t border-white/10 px-4 py-3 sm:px-5">
             {status && (
               <div role="status" className="mb-2 flex min-w-0 items-start gap-2 text-sm text-white/80">
-                {isScoring && <Loader2 aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 animate-spin" />}
-                <span className="min-w-0 break-words">{status}{feedback?.message && ' · ' + feedback.message}</span>
+                <span className="min-w-0 break-words">{status}</span>
               </div>
             )}
             <button
@@ -220,16 +209,12 @@ function PKRoom({ group, decks, onFinish, onExit }: PKQuizProps & { decks: PKMat
   );
   const active = useRef(true);
   const finishReported = useRef(false);
-  const requests = useRef(new Map<PKPlayer, ScoreRequest>());
   const finished = PK_PLAYERS.every(side => match.turns[side].phase === 'finished');
 
   useEffect(() => {
     active.current = true;
-    const pending = requests.current;
     return () => {
       active.current = false;
-      for (const request of pending.values()) window.clearTimeout(request.timer);
-      pending.clear();
     };
   }, []);
 
@@ -240,31 +225,6 @@ function PKRoom({ group, decks, onFinish, onExit }: PKQuizProps & { decks: PKMat
     }, TIMER_INTERVAL_MS);
     return () => window.clearInterval(timer);
   }, [finished]);
-
-  useEffect(() => {
-    for (const side of PK_PLAYERS) {
-      const turn = match.turns[side];
-      const question = match.decks[side][turn.index];
-      if (!active.current || turn.phase !== 'scoring' || !question) continue;
-      if (requests.current.get(side)?.questionId === question.id) continue;
-
-      const settle = (points: number, message?: string) => {
-        const request = requests.current.get(side);
-        if (!active.current || !request || request.questionId !== question.id || request.settled) return;
-
-        request.settled = true;
-        window.clearTimeout(request.timer);
-        dispatch({ type: 'score', side, questionId: question.id, points, message, at: performance.now() });
-      };
-
-      // 等待超时后恢复比赛，迟到的评分不会写入后续题目或已结束的对局。
-      const timer = window.setTimeout(() => settle(0, '评分等待超时，本题记 0 分'), SCORING_TIMEOUT_MS);
-      requests.current.set(side, { questionId: question.id, timer, settled: false });
-      void scoreWithAI(question.question, String(question.answer), turn.answers[0] ?? '', question.points)
-        .then(result => settle(result.score, result.feedback))
-        .catch(() => settle(0, '评分暂时不可用，本题记 0 分'));
-    }
-  }, [match]);
 
   useEffect(() => {
     if (!active.current || finishReported.current || !finished) return;

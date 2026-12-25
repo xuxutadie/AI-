@@ -1,157 +1,23 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Clock, CheckCircle2, XCircle, Loader2 } from 'lucide-react';
+import { Clock, CheckCircle2, XCircle } from 'lucide-react';
 import { Question } from '../types';
 import questionsData from '../data/questions.json';
-import { scoreWithAI } from '../services/aiScoring';
+import { calculateFillInBlanksScore } from '../services/fillInScoring';
+import { calculateShortAnswerScore } from '../services/shortAnswerScoring';
+import { Battlefield, GameQuestion, PracticeModeSwitch } from './DefenseGame';
+import { useDefenseAudio } from './useDefenseAudio';
+import { answerDefense, checkArrival, nearestZombie, pauseDefense, readingBonus, resumeDefense, startDefense, timeNextQuestion, type DefenseRound } from './defenseRound';
 
 // 动画配置
 const SLIDE_DURATION = 0.4; // 滑动动画时长
 const FEEDBACK_DURATION = 500; // 默认反馈显示时长(ms)
 
-function calculateFillInBlanksScore(userAnswer: string, correctAnswer: string, maxPoints: number): number {
-  if (!userAnswer.trim()) return 0;
-  
-  const normalizeText = (text: string) => {
-    return text.toLowerCase()
-      .replace(/[^\u4e00-\u9fa5a-z0-9]/g, '')
-      .trim();
-  };
-  
-  const userNorm = normalizeText(userAnswer);
-  const correctNorm = normalizeText(correctAnswer);
-  
-  // 填空题使用精确匹配
-  if (userNorm === correctNorm) {
-    return maxPoints;
+function questionBonus(question: Question, subIndex: number) {
+  if (question.type === 'comprehensive' && question.subQuestions) {
+    return readingBonus(question.subQuestions[subIndex].question, question.scenario);
   }
-  
-  // 如果答案包含多个选项（用"或"、"/"、","分隔），检查是否匹配任一选项
-  const possibleAnswers = correctAnswer.split(/[或\/|,，]/).map(a => normalizeText(a)).filter(a => a.length > 0);
-  for (const possible of possibleAnswers) {
-    if (userNorm === possible) {
-      return maxPoints;
-    }
-  }
-  
-  return 0;
-}
-
-function calculateShortAnswerScore(userAnswer: string, correctAnswer: string, maxPoints: number): number {
-  if (!userAnswer.trim()) return 0;
-  
-  const normalizeText = (text: string) => {
-    return text.toLowerCase()
-      .replace(/[^\u4e00-\u9fa5a-z0-9]/g, '')
-      .trim();
-  };
-  
-  const userNorm = normalizeText(userAnswer);
-  const correctNorm = normalizeText(correctAnswer);
-  
-  // 完全匹配直接满分
-  if (userNorm === correctNorm) {
-    return maxPoints;
-  }
-  
-  // 提取关键词（长度大于等于2的词）
-  const extractKeywords = (text: string): string[] => {
-    // 中文分词：提取连续的汉字或英文单词
-    const words: string[] = [];
-    let currentWord = '';
-    
-    for (const char of text) {
-      if (/[\u4e00-\u9fa5]/.test(char)) {
-        // 汉字：每个字都是关键词
-        if (currentWord && /[a-z0-9]/.test(currentWord)) {
-          words.push(currentWord);
-          currentWord = '';
-        }
-        words.push(char);
-      } else if (/[a-z0-9]/.test(char)) {
-        currentWord += char;
-      } else {
-        if (currentWord.length >= 2) {
-          words.push(currentWord);
-        }
-        currentWord = '';
-      }
-    }
-    if (currentWord.length >= 2) {
-      words.push(currentWord);
-    }
-    
-    // 过滤掉常见的停用词
-    const stopWords = new Set(['的', '了', '和', '是', '在', '有', '我', '都', '个', '与', '也', '对', '为', '能', '很', '可以', '就', '不', '会', '要', '没有', '到', '更', '让', '但', '给', '上', '这', '能够', '它', '他', '她', '们', '来', '去', '过', '着', '把', '被', '向', '从', '而', '却', '但是', '然后', '因为', '所以', '如果', '即使', '虽然', '尽管', '而且', '并且', '或者', '还是', '要么', '假如', '假定', '譬如', '例如', '比如', '像是', '像', '似的', '似乎', '好像', '一样', '一般', '通常', '常常', '经常', '往往', '一直', '总是', '千万', '万一', '如果', '若是', '若', '要是', '假如', '假使', '假若', '倘若', '倘使', '设若', '若是', '若果', '如果', '如若', '要是', '若是', '倘或', '倘然', '设或', '设使']);
-    
-    return words.filter(w => w.length >= 2 || (w.length === 1 && /[\u4e00-\u9fa5]/.test(w) && !stopWords.has(w)));
-  };
-  
-  const correctKeywords = extractKeywords(correctNorm);
-  const userKeywords = extractKeywords(userNorm);
-  
-  // 四舍五入到最近的 0.5
-  const roundToHalf = (num: number) => Math.round(num * 2) / 2;
-  
-  if (correctKeywords.length === 0) {
-    // 如果没有提取到关键词，使用相似度计算
-    const similarity = calculateSimilarity(userNorm, correctNorm);
-    return roundToHalf(similarity * maxPoints);
-  }
-  
-  // 计算匹配的关键词数量
-  let matchedKeywords = 0;
-  for (const keyword of correctKeywords) {
-    // 检查用户答案是否包含该关键词
-    if (userNorm.includes(keyword)) {
-      matchedKeywords += 1;
-    } else {
-      // 检查是否有相似的关键词
-      for (const userKeyword of userKeywords) {
-        if (calculateSimilarity(keyword, userKeyword) > 0.7) {
-          matchedKeywords += 0.8; // 相似关键词给80%分数
-          break;
-        }
-      }
-    }
-  }
-  
-  // 根据匹配比例计算分数
-  const matchRatio = matchedKeywords / correctKeywords.length;
-  let score = matchRatio * maxPoints;
-  
-  // 根据匹配程度给予最低分数保障
-  if (matchRatio >= 0.7) {
-    // 匹配70%以上，给70%-100%分数
-    score = Math.max(score, maxPoints * 0.7);
-  } else if (matchRatio >= 0.5) {
-    // 匹配50%-70%，给50%-70%分数
-    score = Math.max(score, maxPoints * 0.5);
-  } else if (matchRatio >= 0.3) {
-    // 匹配30%-50%，给30%-50%分数
-    score = Math.max(score, maxPoints * 0.3);
-  } else if (matchRatio > 0) {
-    // 匹配30%以下，按比例给分，但最低10%
-    score = Math.max(score, maxPoints * 0.1);
-  } else {
-    score = 0;
-  }
-  
-  return roundToHalf(score);
-}
-
-function calculateSimilarity(str1: string, str2: string): number {
-  if (str1 === str2) return 1;
-  if (str1.length < 2 || str2.length < 2) return 0;
-  
-  const longer = str1.length >= str2.length ? str1 : str2;
-  const shorter = str1.length < str2.length ? str1 : str2;
-  
-  const longerLength = longer.length;
-  if (longerLength === 0) return 1;
-  
-  const matches = [...shorter].filter(char => longer.includes(char)).length;
-  return matches / longerLength;
+  return readingBonus(question.question);
 }
 
 export default function Quiz({ 
@@ -162,7 +28,7 @@ export default function Quiz({
 }: { 
   group: 'primary' | 'junior';
   track: 'track1' | 'track2' | 'track3';
-  onFinish: (score: number, total: number, results?: { question: Question; userAnswer: string[]; earnedPoints: number; maxPoints: number; isCorrect: boolean }[]) => void;
+  onFinish: (score: number, total: number, results?: { question: Question; userAnswer: string[]; earnedPoints: number; maxPoints: number; isCorrect: boolean }[], defended?: boolean) => void;
   onExit: () => void;
 }) {
   const [questions, setQuestions] = useState<Question[]>([]);
@@ -172,29 +38,73 @@ export default function Quiz({
   const [timeLeft, setTimeLeft] = useState(3600); // 60 minutes
   const [feedback, setFeedback] = useState<'correct' | 'wrong' | 'partial' | null>(null);
   
-  // AI评分相关状态
-  const [isAiScoring, setIsAiScoring] = useState(false);
-  const [aiFeedback, setAiFeedback] = useState('');
-  const [aiScore, setAiScore] = useState<number | null>(null);
+  // 简答题评分结果
+  const [shortAnswerScore, setShortAnswerScore] = useState<number | null>(null);
   
-  // 题目切换动画状态
-  const [slideDirection, setSlideDirection] = useState<'left' | 'right'>('left');
-  const [isTransitioning, setIsTransitioning] = useState(false);
-  
-  // 记录每道题的答题情况
-  const [questionResults, setQuestionResults] = useState<{
+  const questionResultsRef = useRef<{
     question: Question;
     userAnswer: string[];
     earnedPoints: number;
     maxPoints: number;
     isCorrect: boolean;
   }[]>([]);
-  
-  // 使用ref来同步记录结果，避免竞态条件
-  const questionResultsRef = useRef(questionResults);
+  const pendingNext = useRef<number>();
+  const examDeadline = useRef(0);
+  const submittedKey = useRef('');
+  const finished = useRef(false);
+  const [round, setRound] = useState<DefenseRound | null>(null);
+  const { audio, controls } = useDefenseAudio();
+  const roundRef = useRef<DefenseRound | null>(null);
+  const inGame = !!round && round.phase !== 'paused';
+  const gameLayout = useRef<HTMLElement>(null);
+  const key = currentIndex + ':' + currentSubIndex;
+  const currentKey = useRef(key);
+  currentKey.current = key;
+
+  const publishRound = useCallback((next: DefenseRound | null, event?: 'answer') => {
+    // 仅调整下一题的计时，不应再触发一次答题音效。
+    if (event === 'answer' || roundRef.current?.phase !== next?.phase) audio.update(roundRef.current, next);
+    roundRef.current = next;
+    setRound(next);
+  }, [audio]);
+
+  const switchMode = (game: boolean) => {
+    const active = roundRef.current;
+    const now = performance.now();
+    if (game) publishRound(active ? resumeDefense(active, now) : startDefense(now, bonus));
+    else if (active) publishRound(active.phase === 'lost' ? null : pauseDefense(active, now));
+  };
+
   useEffect(() => {
-    questionResultsRef.current = questionResults;
-  }, [questionResults]);
+    if (!round || round.phase !== 'active') return;
+    // 到达时间由绝对时刻决定，标签页降频后也不能补交过期的答案。
+    const deadline = nearestZombie(round).arrivesAt;
+    const timer = window.setTimeout(() => {
+      if (roundRef.current === round) publishRound(checkArrival(round, Math.max(performance.now(), deadline)));
+    }, Math.ceil(Math.max(0, deadline - performance.now())));
+    return () => window.clearTimeout(timer);
+  }, [round, publishRound]);
+
+  useEffect(() => () => window.clearTimeout(pendingNext.current), []);
+
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    const layout = gameLayout.current;
+    if (!inGame || !viewport || !layout) return;
+    // 键盘弹出时让输入区跟随可见视口，避免确认按钮被遮挡。
+    const resize = () => {
+      const keyboardOpen = viewport.scale === 1 && window.innerHeight - viewport.height > 100;
+      layout.style.height = keyboardOpen ? viewport.height + 'px' : '';
+      layout.style.top = keyboardOpen ? viewport.offsetTop + 'px' : '';
+    };
+    resize();
+    viewport.addEventListener('resize', resize);
+    viewport.addEventListener('scroll', resize);
+    return () => {
+      viewport.removeEventListener('resize', resize);
+      viewport.removeEventListener('scroll', resize);
+    };
+  }, [inGame]);
   
   // 加载状态
   const [isLoading, setIsLoading] = useState(true);
@@ -340,7 +250,8 @@ export default function Quiz({
       const multiPool = filtered.filter(q => q.type === 'multiple');
       const boolPool = filtered.filter(q => q.type === 'boolean');
       const fillPool = filtered.filter(q => q.type === 'fill_in_the_blanks');
-      const shortPool = filtered.filter(q => q.type === 'short_answer');
+      // 旧题库中有些简答题缺少参考答案，无法评分，也无法正确触发游戏奖励。
+      const shortPool = filtered.filter(q => q.type === 'short_answer' && String(q.answer ?? '').trim().length > 0);
 
       const singleQs = selectRandomQuestions(singlePool, 10);
       const multiQs = selectRandomQuestions(multiPool, 10);
@@ -371,25 +282,31 @@ export default function Quiz({
     setIsLoading(false);
   }, [group, track]);
 
+  const finishQuiz = useCallback((defended = false) => {
+    if (finished.current || !questions.length) return;
+    finished.current = true;
+    window.clearTimeout(pendingNext.current);
+    const results = questionResultsRef.current;
+    const score = Math.round(results.reduce((sum, result) => sum + result.earnedPoints, 0) * 2) / 2;
+    const total = questions.reduce((sum, question) => sum + (question.type === 'comprehensive' && question.subQuestions
+      ? question.subQuestions.reduce((points, sub) => points + sub.points, 0) : question.points), 0);
+    onFinish(score, total, results, defended);
+  }, [questions, onFinish]);
+
   useEffect(() => {
-    const timer = setInterval(() => {
-      setTimeLeft((prev) => {
-        if (prev <= 1) {
-          clearInterval(timer);
-          // 时间到，自动提交
-          const finalScore = roundToHalf(questionResults.reduce((acc, r) => acc + r.earnedPoints, 0));
-          const totalPoints = questions.reduce((acc, q) => acc + q.points, 0);
-          onFinish(finalScore, totalPoints, questionResults);
-          return 0;
-        }
-        return prev - 1;
-      });
+    if (!questions.length) return;
+    if (!examDeadline.current) examDeadline.current = Date.now() + 3600_000;
+    const timer = window.setInterval(() => {
+      const remaining = Math.max(0, Math.ceil((examDeadline.current - Date.now()) / 1000));
+      setTimeLeft(remaining);
+      if (remaining === 0) finishQuiz(roundRef.current?.phase === 'won');
     }, 1000);
-    return () => clearInterval(timer);
-  }, [questions, onFinish, questionResults]);
+    return () => window.clearInterval(timer);
+  }, [questions, finishQuiz]);
 
   const isLast = currentIndex === questions.length - 1;
   const currentQ = questions[currentIndex];
+  const bonus = currentQ ? questionBonus(currentQ, currentSubIndex) : 0;
   
   // 获取当前实际渲染的题目（如果是综合题则获取当前子题目）
   const q = currentQ?.type === 'comprehensive' && currentQ.subQuestions 
@@ -397,6 +314,8 @@ export default function Quiz({
     : currentQ;
 
   const handleOptionClick = (optionKey: string) => {
+    if (submittedKey.current === key || currentKey.current !== key || finished.current) return;
+    if (inGame) audio.select();
     // 直接从 questions 和 currentIndex 获取当前题目，避免闭包问题
     const q = questions[currentIndex];
     
@@ -416,7 +335,8 @@ export default function Quiz({
     }
   };
 
-  const handleConfirm = async () => {
+  const handleConfirm = () => {
+    if (submittedKey.current === key || currentKey.current !== key || finished.current) return;
     // 获取当前实际题目（如果是综合题则获取当前子题目）
     const q = currentQ.type === 'comprehensive' && currentQ.subQuestions 
       ? currentQ.subQuestions[currentSubIndex] 
@@ -454,215 +374,53 @@ export default function Quiz({
     }
 
     if (q.type === 'fill_in_the_blanks') {
-      const userAnswer = selectedAnswers[0] || '';
-      const correctAnswer = q.answer as string;
-      const points = calculateFillInBlanksScore(userAnswer, correctAnswer, q.points);
-      earnedPoints = points;
-      isCorrect = points >= q.points;
-      
-      // 设置反馈
-      if (isCorrect) {
-        setFeedback('correct');
-      } else {
-        setFeedback('wrong');
-      }
-      
-      // 记录结果
-      const result = {
-        question: { ...q, id: `${currentQ.id}_${q.id}` } as Question, // 给子题目生成一个唯一ID
-        userAnswer: [...selectedAnswers],
-        earnedPoints: points,
-        maxPoints: q.points,
-        isCorrect: isCorrect
-      };
-      setQuestionResults(prev => [...prev, result]);
-      
-      // 延迟后自动切题 - 填空题答错后显示1秒，其余显示默认时长
-      setTimeout(() => {
-        handleNext();
-      }, (q.type === 'fill_in_the_blanks' && !isCorrect) ? 1000 : FEEDBACK_DURATION);
-      return;
+      earnedPoints = calculateFillInBlanksScore(q, selectedAnswers[0] || '');
+      isCorrect = earnedPoints >= q.points;
+    } else if (q.type === 'short_answer') {
+      earnedPoints = calculateShortAnswerScore(selectedAnswers[0] || '', String(q.answer), q.points);
+      isCorrect = earnedPoints >= q.points * 0.6;
     }
 
-    if (q.type === 'short_answer') {
-      const userAnswer = selectedAnswers[0] || '';
-      
-      // 如果没有输入答案，直接0分
-      if (!userAnswer.trim()) {
-        setFeedback('wrong');
-        const result = {
-          question: { ...q, id: `${currentQ.id}_${q.id}` } as Question,
-          userAnswer: [...selectedAnswers],
-          earnedPoints: 0,
-          maxPoints: q.points,
-          isCorrect: false
-        };
-        setQuestionResults(prev => [...prev, result]);
-        setTimeout(() => {
-          handleNext();
-        }, FEEDBACK_DURATION);
+    const hasNextSub = currentQ.type === 'comprehensive' && !!currentQ.subQuestions
+      && currentSubIndex < currentQ.subQuestions.length - 1;
+    const lastAnswer = isLast && !hasNextSub;
+    const battle = roundRef.current;
+    if (battle && battle.phase !== 'paused') {
+      const next = answerDefense(battle, isCorrect, performance.now(), lastAnswer);
+      publishRound(next, 'answer');
+      if (next.phase === 'lost' || battle.phase !== 'active') return;
+    }
+
+    // 一个已确认的答案只记一次分，也只允许发射一次炮弹。
+    submittedKey.current = key;
+    const written = q.type === 'fill_in_the_blanks' || q.type === 'short_answer';
+    questionResultsRef.current.push({
+      question: written || currentQ.type === 'comprehensive'
+        ? { ...q, id: currentQ.id + '_' + q.id } as Question : currentQ,
+      userAnswer: [...selectedAnswers], earnedPoints, maxPoints: q.points, isCorrect,
+    });
+    if (q.type === 'short_answer') setShortAnswerScore(earnedPoints);
+    setFeedback(isCorrect ? 'correct' : q.type === 'short_answer' && earnedPoints >= q.points * 0.3 ? 'partial' : 'wrong');
+
+    const delay = q.type === 'fill_in_the_blanks' && !isCorrect ? 1000 : FEEDBACK_DURATION;
+    pendingNext.current = window.setTimeout(() => {
+      if (lastAnswer) {
+        finishQuiz(roundRef.current?.phase === 'won');
         return;
       }
-      
-      // 使用AI评分
-      setIsAiScoring(true);
-      setAiFeedback('AI正在评分，请稍候...');
-      
-      console.log('开始AI评分:', {
-        question: q.question,
-        referenceAnswer: q.answer,
-        userAnswer: userAnswer,
-        maxPoints: q.points
-      });
-      
-      try {
-        const aiResult = await scoreWithAI(
-          q.question,
-          q.answer as string,
-          userAnswer,
-          q.points
-        );
-        
-        console.log('AI评分结果:', aiResult);
-        
-        earnedPoints = aiResult.score;
-        isCorrect = earnedPoints >= q.points * 0.6;
-        
-        setAiScore(aiResult.score);
-        setAiFeedback(aiResult.feedback);
-        
-        // 设置反馈状态
-        if (earnedPoints >= q.points * 0.6) {
-          setFeedback('correct');
-        } else if (earnedPoints >= q.points * 0.3) {
-          setFeedback('partial');
-        } else {
-          setFeedback('wrong');
-        }
-        
-        // 记录结果
-        const result = {
-          question: { ...q, id: `${currentQ.id}_${q.id}` } as Question,
-          userAnswer: [...selectedAnswers],
-          earnedPoints: aiResult.score,
-          maxPoints: q.points,
-          isCorrect: isCorrect
-        };
-        setQuestionResults(prev => [...prev, result]);
-        
-      } catch (error) {
-        console.error('AI评分失败:', error);
-        // AI评分失败，使用本地评分作为备用
-        const correctAnswer = q.answer as string;
-        const points = calculateShortAnswerScore(userAnswer, correctAnswer, q.points);
-        earnedPoints = points;
-        isCorrect = points >= q.points * 0.6;
-        
-        setAiScore(points);
-        setAiFeedback('AI评分服务暂时不可用，已使用本地评分');
-        
-        if (earnedPoints >= q.points * 0.6) {
-          setFeedback('correct');
-        } else if (earnedPoints >= q.points * 0.3) {
-          setFeedback('partial');
-        } else {
-          setFeedback('wrong');
-        }
-        
-        const result = {
-          question: { ...q, id: `${currentQ.id}_${q.id}` } as Question,
-          userAnswer: [...selectedAnswers],
-          earnedPoints: points,
-          maxPoints: q.points,
-          isCorrect: isCorrect
-        };
-        setQuestionResults(prev => [...prev, result]);
-      } finally {
-        setIsAiScoring(false);
+      const nextIndex = hasNextSub ? currentIndex : currentIndex + 1;
+      const nextSubIndex = hasNextSub ? currentSubIndex + 1 : 0;
+      if (roundRef.current) {
+        const nextBonus = questionBonus(questions[nextIndex], nextSubIndex);
+        publishRound(timeNextQuestion(roundRef.current, performance.now(), nextBonus));
       }
-      
-      // AI评分完成后，延迟自动切题
-      setTimeout(() => {
-        handleNext();
-      }, FEEDBACK_DURATION);
-      return;
-    }
-
-    // 记录选择题结果
-    const result = {
-      question: currentQ.type === 'comprehensive'
-        ? ({ ...q, id: `${currentQ.id}_${q.id}` } as Question)
-        : currentQ,
-      userAnswer: [...selectedAnswers],
-      earnedPoints: earnedPoints,
-      maxPoints: q.points,
-      isCorrect: isCorrect
-    };
-    setQuestionResults(prev => [...prev, result]);
-
-    // 设置反馈
-    if (isCorrect) {
-      setFeedback('correct');
-    } else {
-      setFeedback('wrong');
-    }
-
-    // 延迟后自动切题
-    setTimeout(() => {
-      handleNext();
-    }, FEEDBACK_DURATION);
+      setSelectedAnswers([]);
+      setFeedback(null);
+      setShortAnswerScore(null);
+      setCurrentSubIndex(nextSubIndex);
+      setCurrentIndex(nextIndex);
+    }, delay + (inGame || hasNextSub ? 0 : SLIDE_DURATION * 1000));
   };
-
-  // 四舍五入到最近的 0.5
-  const roundToHalf = (num: number) => Math.round(num * 2) / 2;
-  
-  // 平滑切换到下一题
-  const handleNext = useCallback(() => {
-    if (isTransitioning) return; // 防止重复触发
-    
-    // 如果是综合大题，检查是否还有子题目
-    if (currentQ.type === 'comprehensive' && currentQ.subQuestions && currentSubIndex < currentQ.subQuestions.length - 1) {
-      setSelectedAnswers([]);
-      setFeedback(null);
-      setIsAiScoring(false);
-      setAiFeedback('');
-      setAiScore(null);
-      setCurrentSubIndex(prev => prev + 1);
-      return;
-    }
-
-    setIsTransitioning(true);
-    setSlideDirection('left'); // 向左滑出
-    
-    // 等待滑出动画完成后再切换数据
-    setTimeout(() => {
-      setSelectedAnswers([]);
-      setFeedback(null);
-      setIsAiScoring(false);
-      setAiFeedback('');
-      setAiScore(null);
-      setCurrentSubIndex(0); // 重置子题目索引
-      
-      if (isLast) {
-        // 计算最终得分并传递详细结果 - 使用ref获取最新数据
-        const finalScore = roundToHalf(questionResultsRef.current.reduce((acc, r) => acc + r.earnedPoints, 0));
-        const totalPoints = questions.reduce((acc, q) => {
-          if (q.type === 'comprehensive' && q.subQuestions) {
-            return acc + q.subQuestions.reduce((sum, sub) => sum + sub.points, 0);
-          }
-          return acc + q.points;
-        }, 0);
-        onFinish(finalScore, totalPoints, questionResultsRef.current);
-      } else {
-        setCurrentIndex(prev => prev + 1);
-      }
-      
-      // 重置过渡状态
-      setTimeout(() => {
-        setIsTransitioning(false);
-      }, 50);
-    }, SLIDE_DURATION * 1000);
-  }, [isTransitioning, isLast, questions, onFinish, currentQ, currentSubIndex]);
 
   const formatTime = (seconds: number) => {
     const m = Math.floor(seconds / 60);
@@ -724,6 +482,19 @@ export default function Quiz({
     );
   }
 
+  const modeSwitch = <PracticeModeSwitch game={inGame} onChange={switchMode} disabled={feedback !== null} />;
+  if (inGame && round) {
+    return <main ref={gameLayout} className="def-layout">
+      <Battlefield round={round} modes={modeSwitch} audioControls={controls} onRestart={() => publishRound(startDefense(performance.now(), bonus))}
+        onReturn={() => switchMode(false)} />
+      <GameQuestion question={q} bonus={bonus} scenario={currentQ.type === 'comprehensive' ? currentQ.scenario : undefined}
+        number={currentQ.type === 'comprehensive' ? (currentIndex + 1) + ' · ' + (currentSubIndex + 1) : String(currentIndex + 1)}
+        typeLabel={getTypeLabel(q.type)} selected={selectedAnswers} feedback={feedback}
+        locked={feedback !== null || round.phase !== 'active'} shortScore={shortAnswerScore}
+        onChoose={handleOptionClick} onText={text => setSelectedAnswers([text])} onConfirm={handleConfirm} onExit={onExit} />
+    </main>;
+  }
+
   return (
     <motion.div 
       initial={{ opacity: 0, y: 20 }}
@@ -731,6 +502,7 @@ export default function Quiz({
       exit={{ opacity: 0, scale: 0.95 }}
       className="w-full h-full flex flex-col"
     >
+      <div className="mb-2 flex shrink-0">{modeSwitch}</div>
       {/* Header Info */}
       <div className="glass-panel bg-white/10 border border-white/20 rounded-2xl p-4 flex justify-between items-center mb-6">
         <div className="flex items-center space-x-4">
@@ -769,7 +541,7 @@ export default function Quiz({
           key={currentQ.id}
           initial={{ 
             opacity: 0, 
-            x: slideDirection === 'left' ? 100 : -100,
+            x: 100,
             scale: 0.95
           }}
           animate={{ 
@@ -779,7 +551,7 @@ export default function Quiz({
           }}
           exit={{ 
             opacity: 0, 
-            x: slideDirection === 'left' ? -100 : 100,
+            x: -100,
             scale: 0.95
           }}
           transition={{ 
@@ -921,36 +693,34 @@ export default function Quiz({
                     <textarea
                       key={`q_${currentIndex}_${currentSubIndex}`} // 强制重新渲染 textarea
                       value={selectedAnswers[0] || ''}
+                      disabled={feedback !== null}
                       autoComplete="off"
                       autoCorrect="off"
                       autoCapitalize="off"
                       spellCheck="false"
                       className="w-full h-24 md:h-32 bg-transparent p-3 md:p-4 text-white outline-none resize-none placeholder:text-white/30"
-                      placeholder={q.type === 'fill_in_the_blanks' ? "请输入填空答案（数值、代码或符号）..." : "请输入你的答案..."}
+                      placeholder={q.type === 'fill_in_the_blanks' ? "可填写同义答案，请遵守题目格式要求" : "请输入你的答案..."}
                       onChange={(e) => setSelectedAnswers([e.target.value])}
                     />
                   </div>
                   
-                  {/* AI评分结果显示 */}
-                  {q.type === 'short_answer' && aiScore !== null && (
+                  {/* 本地简答评分 */}
+                  {q.type === 'short_answer' && shortAnswerScore !== null && (
                     <div className="bg-blue-500/10 rounded-xl p-4 border border-blue-500/30">
                       <div className="flex items-center justify-between mb-2">
-                        <span className="text-blue-400 font-bold text-lg">AI评分结果</span>
-                        <span className="text-white font-bold text-xl">{aiScore.toFixed(1)}/{q.points}分</span>
+                        <span className="text-blue-400 font-bold text-lg">本地评分结果</span>
+                        <span className="text-white font-bold text-xl">{shortAnswerScore.toFixed(1)}/{q.points}分</span>
                       </div>
-                      {aiFeedback && (
-                        <p className="text-gray-300 text-sm leading-relaxed">{aiFeedback}</p>
-                      )}
                     </div>
                   )}
 
-                  {/* 填空题正确答案显示 */}
+                  {/* 同义答案也可得分，题库原文仅作参考 */}
                   {q.type === 'fill_in_the_blanks' && feedback !== null && (
                     <div className="bg-emerald-500/20 rounded-xl p-4 border-2 border-emerald-400/50 shadow-[0_0_20px_rgba(16,185,129,0.2)] animate-fadeIn">
                       <div className="flex items-center justify-between mb-2">
                         <span className="text-emerald-400 font-bold text-lg flex items-center gap-2">
                           <CheckCircle2 className="w-5 h-5" />
-                          正确答案
+                          参考答案
                         </span>
                       </div>
                       <p className="text-white text-xl font-bold leading-relaxed bg-black/20 p-3 rounded-lg border border-white/10">
@@ -966,28 +736,20 @@ export default function Quiz({
           {/* Bottom Action Area */}
           <div className="mt-4 pt-4 border-t border-white/10 flex justify-between items-center relative shrink-0">
             <div className="absolute left-1/2 -translate-x-1/2 top-0 mt-4 flex items-center justify-center">
-              {isAiScoring ? (
-                <div className="text-blue-400 flex items-center bg-blue-500/20 px-4 py-2 md:px-6 md:py-3 rounded-full font-bold text-base md:text-xl shadow-lg border border-blue-500/30 backdrop-blur-md">
-                  <Loader2 className="w-5 h-5 md:w-6 md:h-6 mr-2 animate-spin" /> AI评分中...
+              {feedback === 'correct' && (
+                <div className="text-emerald-400 flex items-center bg-emerald-500/20 px-4 py-2 md:px-6 md:py-3 rounded-full font-bold text-base md:text-xl shadow-lg border border-emerald-500/30 backdrop-blur-md">
+                  <CheckCircle2 className="w-5 h-5 md:w-6 md:h-6 mr-2" /> 回答正确
                 </div>
-              ) : (
-                <>
-                  {feedback === 'correct' && (
-                    <div className="text-emerald-400 flex items-center bg-emerald-500/20 px-4 py-2 md:px-6 md:py-3 rounded-full font-bold text-base md:text-xl shadow-lg border border-emerald-500/30 backdrop-blur-md">
-                      <CheckCircle2 className="w-5 h-5 md:w-6 md:h-6 mr-2" /> 回答正确
-                    </div>
-                  )}
-                  {feedback === 'wrong' && (
-                    <div className="text-red-400 flex items-center bg-red-500/20 px-4 py-2 md:px-6 md:py-3 rounded-full font-bold text-base md:text-xl shadow-lg border border-red-500/30 backdrop-blur-md">
-                      <XCircle className="w-5 h-5 md:w-6 md:h-6 mr-2" /> 回答错误
-                    </div>
-                  )}
-                  {feedback === 'partial' && (
-                    <div className="text-amber-400 flex items-center bg-amber-500/20 px-4 py-2 md:px-6 md:py-3 rounded-full font-bold text-base md:text-xl shadow-lg border border-amber-500/30 backdrop-blur-md">
-                      <CheckCircle2 className="w-5 h-5 md:w-6 md:h-6 mr-2" /> 部分正确
-                    </div>
-                  )}
-                </>
+              )}
+              {feedback === 'wrong' && (
+                <div className="text-red-400 flex items-center bg-red-500/20 px-4 py-2 md:px-6 md:py-3 rounded-full font-bold text-base md:text-xl shadow-lg border border-red-500/30 backdrop-blur-md">
+                  <XCircle className="w-5 h-5 md:w-6 md:h-6 mr-2" /> 回答错误
+                </div>
+              )}
+              {feedback === 'partial' && (
+                <div className="text-amber-400 flex items-center bg-amber-500/20 px-4 py-2 md:px-6 md:py-3 rounded-full font-bold text-base md:text-xl shadow-lg border border-amber-500/30 backdrop-blur-md">
+                  <CheckCircle2 className="w-5 h-5 md:w-6 md:h-6 mr-2" /> 部分正确
+                </div>
               )}
             </div>
 
@@ -999,7 +761,7 @@ export default function Quiz({
             
             <button
               onClick={handleConfirm}
-              disabled={selectedAnswers.length === 0 && q.type !== 'short_answer' && q.type !== 'fill_in_the_blanks'}
+              disabled={feedback !== null || (selectedAnswers.length === 0 && q.type !== 'short_answer' && q.type !== 'fill_in_the_blanks')}
               className={`h-12 md:h-14 px-6 md:px-8 rounded-xl transition-all flex items-center justify-center text-white font-bold text-base md:text-lg group z-10 ${
                 selectedAnswers.length === 0 && q.type !== 'short_answer' && q.type !== 'fill_in_the_blanks'
                   ? 'bg-white/10 text-white/40 cursor-not-allowed border border-white/5'

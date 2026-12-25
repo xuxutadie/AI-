@@ -1,5 +1,14 @@
 node_modules
 dist
+dist-cloudflare/
+.wrangler/
+/wrangler.jsonc
+/.env
+/.env.*
+!/.env.example
+/license_codes.json
+/public/license_codes.json
+/%SystemDrive%/
 .DS_Store
 *.log
 .vscode

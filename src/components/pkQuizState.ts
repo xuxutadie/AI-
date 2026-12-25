@@ -1,4 +1,6 @@
 import type { PKMatchResult, PKPlayer, Question } from '../types';
+import { calculateFillInBlanksScore } from '../services/fillInScoring';
+import { calculateShortAnswerScore } from '../services/shortAnswerScoring';
 
 export const PK_PLAYERS = ['left', 'right'] as const;
 export type PKGroup = 'primary' | 'junior';
@@ -17,12 +19,11 @@ const questionPlan = [
 ] as const;
 
 type PKDecks = Record<PKPlayer, Question[]>;
-type PlayerPhase = 'answering' | 'scoring' | 'feedback' | 'finished';
+type PlayerPhase = 'answering' | 'feedback' | 'finished';
 type RunningClock = 'baseRemainingMs' | 'turnRemainingMs';
 
 interface Feedback {
   points: number;
-  message?: string;
 }
 
 export interface PKTurn {
@@ -45,8 +46,7 @@ export interface PKMatchState {
 type QuestionAction =
   | { type: 'select'; value: string }
   | { type: 'write'; value: string }
-  | { type: 'submit' }
-  | { type: 'score'; points: number; message?: string };
+  | { type: 'submit' };
 
 export type PKAction =
   | { type: 'tick'; at: number }
@@ -163,12 +163,8 @@ function activeClock(state: PKMatchState, side: PKPlayer): RunningClock | null {
 }
 
 function scoreObjective(question: Question, answers: string[]): number {
-  const normalizeText = (value: string) => value.normalize('NFKC').toLowerCase().replace(/[^\u4e00-\u9fa5a-z0-9]/g, '');
   if (question.type === 'fill_in_the_blanks') {
-    const answer = normalizeText(answers[0] ?? '');
-    const accepted = String(question.answer).split(/[或/|,，]/).map(normalizeText).filter(Boolean);
-    const fullReference = normalizeText(String(question.answer));
-    return answer && (accepted.includes(answer) || fullReference === answer) ? question.points : 0;
+    return calculateFillInBlanksScore(question, answers[0] ?? '');
   }
 
   const correct = getPKAnswerKeys(question);
@@ -177,7 +173,7 @@ function scoreObjective(question: Question, answers: string[]): number {
     : 0;
 }
 
-function setFeedback(turn: PKTurn, question: Question, points: number, message?: string): PKTurn {
+function setFeedback(turn: PKTurn, question: Question, points: number): PKTurn {
   const safePoints = Number.isFinite(points) ? Math.max(0, Math.min(question.points, points)) : 0;
   const earnedTenths = Math.round(safePoints * 10);
 
@@ -186,7 +182,7 @@ function setFeedback(turn: PKTurn, question: Question, points: number, message?:
     phase: 'feedback',
     scoreTenths: turn.scoreTenths + earnedTenths,
     turnRemainingMs: earnedTenths > 0 ? 500 : 1_000,
-    feedback: { points: earnedTenths / 10, message }
+    feedback: { points: earnedTenths / 10 }
   };
 }
 
@@ -196,10 +192,9 @@ function submitTurn(turn: PKTurn, question: Question): PKTurn {
     answeredCount: turn.answeredCount + 1
   };
 
-  if (question.type === 'short_answer' && turn.answers[0]?.trim()) {
-    return { ...submitted, phase: 'scoring' };
-  }
-  const points = question.type === 'short_answer' ? 0 : scoreObjective(question, turn.answers);
+  const points = question.type === 'short_answer'
+    ? calculateShortAnswerScore(turn.answers[0] ?? '', String(question.answer), question.points)
+    : scoreObjective(question, turn.answers);
   return setFeedback(submitted, question, points);
 }
 
@@ -261,32 +256,28 @@ export function reducePKMatch(state: PKMatchState, action: PKAction): PKMatchSta
   const question = next.decks[side][turn.index];
   if (!question || question.id !== action.questionId) return next;
 
+  if (turn.phase !== 'answering' || isPKPaused(next, side)) return next;
+
   let updatedTurn: PKTurn;
-  if (action.type === 'score') {
-    if (turn.phase !== 'scoring') return next;
-    updatedTurn = setFeedback(turn, question, action.points, action.message);
+  if (action.type === 'submit') {
+    if (!canPKSubmit(turn, question)) return next;
+    updatedTurn = submitTurn(turn, question);
+  } else if (action.type === 'write') {
+    if (!isPKTextQuestion(question)) return next;
+    updatedTurn = { ...turn, answers: [action.value] };
   } else {
-    if (turn.phase !== 'answering' || isPKPaused(next, side)) return next;
+    const available = question.type === 'boolean'
+      ? ['对', '错'].includes(action.value)
+      : Boolean(question.options?.[action.value]);
+    if (!available) return next;
 
-    if (action.type === 'submit') {
-      if (!canPKSubmit(turn, question)) return next;
-      updatedTurn = submitTurn(turn, question);
-    } else if (action.type === 'write') {
-      if (!isPKTextQuestion(question)) return next;
-      updatedTurn = { ...turn, answers: [action.value] };
-    } else {
-      const available = question.type === 'boolean'
-        ? ['对', '错'].includes(action.value)
-        : Boolean(question.options?.[action.value]);
-      if (!available) return next;
-
-      const selected = turn.answers.includes(action.value);
-      const answers = question.type === 'multiple'
-        ? selected ? turn.answers.filter(answer => answer !== action.value) : [...turn.answers, action.value]
-        : [action.value];
-      updatedTurn = { ...turn, answers };
-    }
+    const selected = turn.answers.includes(action.value);
+    const answers = question.type === 'multiple'
+      ? selected ? turn.answers.filter(answer => answer !== action.value) : [...turn.answers, action.value]
+      : [action.value];
+    updatedTurn = { ...turn, answers };
   }
+
   return { ...next, turns: { ...next.turns, [side]: updatedTurn } };
 }
 

@@ -10,5 +10,6 @@
     "resolveJsonModule": true,
     "noEmit": true
   },
-  "include": ["server/src/**/*.ts"]
+  "include": ["server/src/**/*.ts"],
+  "exclude": ["server/src/worker.ts"]
 }

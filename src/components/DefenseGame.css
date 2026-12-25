@@ -1,0 +1,932 @@
+.practice-modes {
+  display: inline-flex;
+  width: max-content;
+  max-width: 100%;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 1px solid #829ed0;
+  border-radius: 999px;
+  background: #0d2047;
+  box-shadow: inset 0 1px 2px #18335c, 0 3px 8px #07163080;
+}
+
+.practice-modes button {
+  display: inline-flex;
+  min-height: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.38rem;
+  padding: 0.3rem 0.95rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: #dceaff;
+  font-size: 0.95rem;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.practice-modes button[aria-pressed='true'] {
+  border-color: #a9faff;
+  background: linear-gradient(#acfcff, #42ddf6);
+  box-shadow: inset 0 1px 3px #e5ffff;
+  color: #082348;
+}
+
+.practice-modes button[aria-pressed='false']:hover:not(:disabled) {
+  background: #233d67;
+}
+
+.practice-modes button:disabled {
+  opacity: 0.65;
+}
+
+.practice-modes button:focus-visible,
+.def-layout :is(button, textarea):focus-visible {
+  outline: 3px solid #2467e5;
+  outline-offset: 2px;
+}
+
+.def-hud .practice-modes button:focus-visible,
+.def-battle button:focus-visible {
+  outline-color: #a5fff8;
+}
+
+.def-layout {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  grid-template-rows: minmax(0, 3fr) minmax(0, 2fr);
+  overflow: hidden;
+  background: #0b1834;
+  color: #112349;
+}
+
+.def-layout > * {
+  min-width: 0;
+  min-height: 0;
+}
+
+.def-battle {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  overflow: hidden;
+  color: #f5f9ff;
+}
+
+/* 四张帧图在战场渲染时一并加载，避免切换时闪空。 */
+.def-battle::before {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  background-image: url('/game/zombie-1.webp'), url('/game/zombie-2.webp'),
+    url('/game/zombie-3.webp'), url('/game/zombie-4.webp');
+  opacity: 0;
+  pointer-events: none;
+  content: '';
+}
+
+.def-scene {
+  --ground: 10%;
+  --lane-gap: clamp(3px, 1.65cqh, 10px);
+  --turret-x: 4.8%;
+  --turret-size: min(20cqw, 51cqh, 19rem);
+  --zombie-size: min(17cqw, 55cqh, 17rem);
+  --muzzle-x: calc(var(--turret-x) + var(--turret-size) * 0.94);
+  --muzzle-y: calc(var(--ground) + var(--turret-size) * 0.465);
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  isolation: isolate;
+  container-type: size;
+  background: #182d65 url('/game/observatory.webp') center bottom / cover no-repeat;
+}
+
+.def-hud {
+  position: absolute;
+  z-index: 12;
+  inset: max(0.65rem, env(safe-area-inset-top)) max(0.8rem, env(safe-area-inset-right)) auto max(0.8rem, env(safe-area-inset-left));
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+.def-hud :is(.practice-modes, .def-audio) {
+  pointer-events: auto;
+}
+
+.def-timer {
+  display: inline-flex;
+  min-height: 3.05rem;
+  align-items: center;
+  justify-self: end;
+  gap: 0.35rem;
+  padding: 0.28rem 0.85rem;
+  border: 1px solid #93b4e1;
+  border-radius: 999px;
+  background: #0d214bee;
+  box-shadow: 0 2px 6px #06193790;
+  font-size: 0.95rem;
+  font-weight: 740;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.def-timer b {
+  min-width: 2ch;
+  color: #ffe58e;
+  font-size: 1.35em;
+  text-align: center;
+}
+
+.def-timer.urgent {
+  border-color: #ffd3a0;
+  background: #591e34;
+}
+
+.def-audio {
+  display: flex;
+  gap: 0.28rem;
+}
+
+.def-audio button {
+  display: inline-flex;
+  min-width: 2.5rem;
+  min-height: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.52rem;
+  border: 1px solid #829ed0;
+  border-radius: 999px;
+  background: #0d214bee;
+  box-shadow: 0 2px 6px #06193790;
+  color: #e4eeff;
+  font-size: 0.82rem;
+  font-weight: 740;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.def-audio button span {
+  padding: 0.2rem 0.25rem;
+  border-radius: 0.25rem;
+  background: #334c75;
+  color: #e4eeff;
+  font-size: 0.78em;
+}
+
+.def-audio button:hover {
+  background: #233d67;
+}
+
+.def-audio button[aria-pressed='true'] {
+  border-color: #8ef7ec;
+  color: #fff;
+}
+
+.def-audio button[aria-pressed='true'] span {
+  background: #9ff7eb;
+  color: #0d3c4e;
+}
+
+.def-turret {
+  position: absolute;
+  z-index: 7;
+  bottom: var(--ground);
+  left: var(--turret-x);
+  width: var(--turret-size);
+  pointer-events: none;
+}
+
+.def-turret img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 0.25rem 0.18rem #31233cb0);
+}
+
+.def-turret img.firing {
+  animation: def-recoil 420ms ease-out;
+}
+
+.def-turret span {
+  position: absolute;
+  bottom: -0.34rem;
+  left: 37%;
+  padding: 0.18rem 0.52rem;
+  transform: translateX(-50%);
+  border: 1px solid #ffd585;
+  border-radius: 0.32rem;
+  background: linear-gradient(#403858, #222c48);
+  box-shadow: 0 2px 3px #251836b0;
+  color: #ffe9aa;
+  font-size: clamp(0.72rem, 1.35cqw, 1.15rem);
+  font-weight: 750;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.def-turret span b {
+  color: #fff7dc;
+}
+
+.def-zombie {
+  position: absolute;
+  bottom: calc(var(--ground) - var(--zombie-size) * 0.047 + var(--lane) * var(--lane-gap));
+  width: var(--zombie-size);
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  transition: left 220ms linear;
+  pointer-events: none;
+}
+
+/* 多只僵尸同时出场时，后排仍能看清轮廓和血条。 */
+.def-scene:is([data-count='2'], [data-count='3']) {
+  --zombie-size: min(16cqw, 50cqh, 16rem);
+}
+
+.def-scene:is([data-count='4'], [data-count='5']) {
+  --zombie-size: min(12cqw, 47cqh, 14rem);
+}
+
+.def-zombie::before {
+  position: absolute;
+  right: 12%;
+  bottom: 4%;
+  left: 28%;
+  height: 3.8%;
+  border-radius: 50%;
+  background: #1a183b80;
+  filter: blur(2px);
+  content: '';
+}
+
+.def-walk {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 95%;
+  background: url('/game/zombie-1.webp') center / contain no-repeat;
+  animation: def-walk 1.36s step-end infinite;
+}
+
+.def-zombie:nth-of-type(odd) .def-walk {
+  animation-delay: -0.68s;
+}
+
+.def-hp {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 29%;
+  width: 43%;
+  height: clamp(4px, 0.85cqh, 8px);
+  overflow: hidden;
+  border: 1px solid #d4e4f0;
+  border-radius: 999px;
+  background: #17284a;
+  box-shadow: 0 1px 3px #0c1837b0;
+}
+
+.def-hp i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(#ffeb96, #f7b950);
+  transition: width 160ms ease-out;
+}
+
+.def-zombie.defeated .def-hp {
+  visibility: hidden;
+}
+
+.def-zombie.incoming {
+  opacity: 0;
+}
+
+.def-zombie.defeated .def-walk {
+  animation: def-fall 420ms ease-out;
+}
+
+.def-battle:is([data-phase='lost'], [data-phase='paused'], [data-phase='won']) .def-zombie:not(.defeated) .def-walk {
+  animation-play-state: paused;
+}
+
+.def-shot {
+  --hit-y: calc(var(--ground) + var(--zombie-size) * 0.52 + var(--lane) * var(--lane-gap));
+  --shot-size: clamp(0.75rem, 5.5cqh, 1.75rem);
+  position: absolute;
+  z-index: 9;
+  bottom: var(--muzzle-y);
+  left: var(--muzzle-x);
+  width: var(--shot-size);
+  aspect-ratio: 1;
+  transform: translate(-50%, 50%);
+  animation: def-shot 420ms linear both;
+  pointer-events: none;
+}
+
+.def-shot i {
+  position: absolute;
+  inset: 0;
+  border: 2px solid #eefffc;
+  border-radius: 50%;
+  background: radial-gradient(circle at 62% 45%, #fff 0 16%, #a2fff8 32%, #00c6d3 70%);
+  box-shadow: 0 0 0.4rem #7efff4, 0 0 1rem #04efff;
+}
+
+.def-shot i::before {
+  position: absolute;
+  top: 31%;
+  right: 80%;
+  width: 290%;
+  height: 38%;
+  transform-origin: right center;
+  border-radius: 100% 0 0 100%;
+  background: linear-gradient(90deg, transparent, #02e9f9cc 60%, #ebffff);
+  animation: def-trail 420ms linear both;
+  content: '';
+}
+
+.def-shot i::after {
+  position: absolute;
+  inset: -45%;
+  transform: scale(0.4);
+  border: 2px solid #9cfff6;
+  border-radius: 50%;
+  opacity: 0;
+  animation: def-impact 110ms 310ms ease-out both;
+  content: '';
+}
+
+@keyframes def-walk {
+  0% { background-image: url('/game/zombie-1.webp'); }
+  25% { background-image: url('/game/zombie-2.webp'); }
+  50% { background-image: url('/game/zombie-3.webp'); }
+  75% { background-image: url('/game/zombie-4.webp'); }
+}
+
+@keyframes def-recoil {
+  0% { transform: translateX(0); }
+  23% { transform: translateX(-3.5%) rotate(-1.5deg); }
+  70%, 100% { transform: translateX(0); }
+}
+
+@keyframes def-shot {
+  0% { left: var(--muzzle-x); bottom: var(--muzzle-y); opacity: 1; }
+  74% { opacity: 1; }
+  74%, 100% { left: var(--target-x); bottom: var(--hit-y); }
+  100% { opacity: 0; }
+}
+
+@keyframes def-trail {
+  0% { transform: scaleX(0.2); }
+  32%, 65% { transform: scaleX(1); }
+  83%, 100% { transform: scaleX(0); }
+}
+
+@keyframes def-impact {
+  0% { transform: scale(0.4); opacity: 1; }
+  100% { transform: scale(1.45); opacity: 0; }
+}
+
+@keyframes def-fall {
+  0%, 67% { transform: rotate(0); opacity: 1; }
+  78% { filter: brightness(1.7); }
+  100% { transform: translateX(10%) rotate(24deg) scale(0.9); opacity: 0; }
+}
+
+.def-progress {
+  z-index: 10;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 3.35rem;
+  padding: 0.5rem max(1.2rem, env(safe-area-inset-right)) 0.5rem max(1.2rem, env(safe-area-inset-left));
+  border-top: 1px solid #8bb4e1;
+  border-bottom: 1px solid #486797;
+  background: linear-gradient(#1b396c, #102550);
+  box-shadow: inset 0 2px 4px #81b9f54a;
+}
+
+.def-progress > div {
+  display: grid;
+  grid-template-columns: auto auto auto minmax(3rem, 1fr);
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.4rem, 1vw, 1rem);
+  padding: 0 3%;
+  font-size: clamp(0.83rem, 1.25vw, 1.12rem);
+  font-weight: 740;
+  white-space: nowrap;
+}
+
+.def-progress > div + div {
+  border-left: 1px solid #92acda;
+}
+
+.def-progress svg,
+.def-progress b {
+  color: #7bffef;
+}
+
+.def-rule {
+  color: #e2ebff;
+  font-size: 0.9em;
+  font-weight: 550;
+}
+
+.def-progress meter {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 0.85rem;
+  appearance: none;
+}
+
+.def-progress meter::-webkit-meter-bar {
+  border: 1px solid #86a6d4;
+  border-radius: 0.25rem;
+  background: #365683;
+}
+
+.def-progress meter::-webkit-meter-optimum-value {
+  border-radius: 0.16rem;
+  background: linear-gradient(#98fff3, #39efdd 60%, #13abb7);
+  box-shadow: inset 0 0 2px #dbffff;
+}
+
+.def-progress meter::-moz-meter-bar {
+  border-radius: 0.2rem;
+  background: #44eada;
+}
+
+.def-question {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0.55rem;
+  padding: 0.7rem max(1rem, 2.3vw, env(safe-area-inset-right)) max(0.65rem, env(safe-area-inset-bottom)) max(1rem, 2.3vw, env(safe-area-inset-left));
+  border: 2px solid #d7ae76;
+  border-radius: 0.95rem 0.95rem 0 0;
+  background: linear-gradient(150deg, #fff9ea, #fff4dd 65%, #fce9ca);
+  box-shadow: inset 0 0 0 4px #fffaf1;
+  color: #112349;
+}
+
+.def-question > header {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+  font-size: clamp(0.86rem, 1.18vw, 1.1rem);
+  font-weight: 740;
+}
+
+.def-question-no {
+  padding: 0.3rem 0.68rem;
+  border-radius: 999px;
+  background: #daE5ff;
+  color: #1b3674;
+  white-space: nowrap;
+}
+
+.def-feedback {
+  justify-self: end;
+  font-size: 0.91em;
+  line-height: 1.25;
+  text-align: right;
+}
+
+.def-feedback.correct { color: #095a49; }
+.def-feedback.partial { color: #764500; }
+.def-feedback.wrong { color: #a0283f; }
+
+.def-exit,
+.def-confirm {
+  min-height: 2.75rem;
+  padding: 0.34rem clamp(0.55rem, 1.4vw, 1.3rem);
+  border: 1px solid #9baed8;
+  border-radius: 0.58rem;
+  font-weight: 780;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.def-exit {
+  background: #eef3ff;
+  color: #203b72;
+}
+
+.def-exit:hover {
+  background: #dfe9ff;
+}
+
+.def-confirm {
+  border-color: #526deb;
+  background: linear-gradient(#3659d8, #1b368f);
+  box-shadow: inset 0 1px 2px #adbdff8a, 0 2px 0 #122763;
+  color: #fff;
+  font-size: 1.07em;
+}
+
+.def-confirm:hover:not(:disabled) {
+  background: linear-gradient(#385cca, #152f83);
+}
+
+.def-confirm:disabled {
+  border-color: #889ac8;
+  background: #e3e9f9;
+  box-shadow: none;
+  color: #485c85;
+  cursor: not-allowed;
+}
+
+.def-question-scroll {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0.12rem 0.3rem 0.38rem;
+  overscroll-behavior: contain;
+  scrollbar-color: #a5acca #fff5e3;
+}
+
+.def-question-scroll h2 {
+  margin: 0 0 clamp(0.48rem, 1.3vh, 0.94rem);
+  font-size: clamp(1.15rem, 2.25vw, 2.2rem);
+  font-weight: 820;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.def-question-scroll p {
+  margin: 0.4rem 0;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.def-scenario {
+  padding: 0.48rem 0.7rem;
+  border-left: 3px solid #3965bd;
+  background: #edf3ff;
+  color: #1a3870;
+}
+
+.def-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.45rem, 1.12vh, 0.88rem) clamp(0.7rem, 1.8vw, 1.65rem);
+}
+
+.def-options button {
+  display: flex;
+  min-height: clamp(2.75rem, 6.9vh, 4.2rem);
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.48rem clamp(0.62rem, 1.55vw, 1.5rem);
+  border: 1px solid #bca780;
+  border-radius: 0.68rem;
+  background: #fffaf0;
+  box-shadow: 0 2px 0 #c9b39170;
+  color: #112349;
+  font-size: clamp(0.95rem, 1.65vw, 1.55rem);
+  font-weight: 680;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  white-space: pre-wrap;
+}
+
+.def-options button b {
+  flex: 0 0 auto;
+  min-width: 1.5em;
+  font-size: 1.08em;
+  font-weight: 850;
+}
+
+.def-options button:hover:not(:disabled):not(.picked) {
+  border-color: #5278c1;
+  background: #eef4ff;
+}
+
+.def-options button:is(.picked, .right, .wrong) {
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+
+.def-options button.picked {
+  border-color: #0c7c7c;
+  background: #d1fbf5;
+  color: #104b57;
+}
+
+.def-options button.right {
+  border-color: #247450;
+  background: #daf6e3;
+  color: #124b35;
+}
+
+.def-options button.wrong {
+  border-color: #9f3c49;
+  background: #fff0ee;
+  color: #8a2638;
+}
+
+.def-options button:disabled {
+  cursor: default;
+}
+
+.def-question-scroll textarea {
+  width: 100%;
+  min-height: 5.2rem;
+  padding: 0.62rem 0.75rem;
+  resize: vertical;
+  border: 1px solid #9baed1;
+  border-radius: 0.55rem;
+  background: #fffdf8;
+  color: #112349;
+  font-size: max(1rem, 1.2vw);
+  line-height: 1.4;
+}
+
+.def-question-scroll textarea::placeholder {
+  color: #595f71;
+}
+
+.def-loss {
+  position: absolute;
+  z-index: 15;
+  inset: 0;
+  display: grid;
+  overflow-y: auto;
+  padding: max(0.75rem, env(safe-area-inset-top)) 0.8rem 0.75rem;
+  background: #08172eaa;
+  overscroll-behavior: contain;
+}
+
+.def-loss-card {
+  display: grid;
+  align-self: center;
+  justify-items: center;
+  justify-self: center;
+  width: min(100%, 31rem);
+  gap: 0.5rem;
+  padding: clamp(0.85rem, 3vh, 1.9rem);
+  border: 1px solid #ffd698;
+  border-radius: 0.8rem;
+  background: #132952;
+  box-shadow: 0 0.5rem 2rem #020d2390;
+  color: #f7faff;
+  text-align: center;
+}
+
+.def-loss-card > svg {
+  color: #ffe0a4;
+}
+
+.def-loss-card h2 {
+  margin: 0;
+  color: #ffe0a4;
+  font-size: clamp(1.25rem, 2.3vw, 2rem);
+  font-weight: 820;
+  line-height: 1.15;
+}
+
+.def-loss-card p {
+  margin: 0;
+  color: #e0ebff;
+}
+
+.def-loss-card div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.55rem;
+}
+
+.def-loss-card button {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.36rem;
+  padding: 0.25rem 0.7rem;
+  border: 1px solid #8ba7d6;
+  border-radius: 0.48rem;
+  background: #263f70;
+  color: #fff;
+  font-weight: 720;
+}
+
+.def-loss-card button:first-child {
+  border-color: #b2fff7;
+  background: #a2f4eb;
+  color: #10324e;
+}
+
+.def-loss-card button:hover {
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+
+@media (max-width: 840px) {
+  .def-progress {
+    min-height: 0;
+    padding: 0.42rem 0.55rem;
+  }
+
+  .def-progress > div {
+    grid-template-columns: auto auto minmax(0, 1fr);
+    gap: 0.16rem 0.32rem;
+  }
+
+  .def-progress meter {
+    grid-column: 1 / -1;
+    height: 0.68rem;
+  }
+
+  .def-rule {
+    white-space: normal;
+  }
+}
+
+@media (max-width: 580px) {
+  .def-scene {
+    --ground: 12%;
+    --turret-x: 3%;
+    --turret-size: min(25cqw, 44cqh);
+    --zombie-size: min(28cqw, 45cqh);
+    background-position: 29% bottom;
+  }
+
+  .def-hud {
+    right: max(0.35rem, env(safe-area-inset-right));
+    left: max(0.35rem, env(safe-area-inset-left));
+    gap: 0.26rem;
+  }
+
+  .def-hud .practice-modes {
+    gap: 0;
+    padding: 0.14rem;
+  }
+
+  .def-hud .practice-modes button {
+    min-height: 2.5rem;
+    padding: 0.24rem clamp(0.35rem, 1.6vw, 0.68rem);
+    font-size: 0.82rem;
+  }
+
+  .def-hud .practice-modes svg {
+    display: none;
+  }
+
+  .def-timer {
+    min-height: 2.82rem;
+    gap: 0.22rem;
+    padding: 0.2rem clamp(0.33rem, 1.3vw, 0.55rem);
+    font-size: 0.82rem;
+  }
+
+  .def-timer svg {
+    width: 0.9rem;
+  }
+
+  .def-audio button {
+    padding-inline: 0.42rem;
+  }
+
+  .def-question {
+    gap: 0.38rem;
+    padding: 0.52rem max(0.52rem, env(safe-area-inset-right)) max(0.38rem, env(safe-area-inset-bottom)) max(0.52rem, env(safe-area-inset-left));
+  }
+
+  .def-question > header {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    gap: 0.3rem 0.38rem;
+  }
+
+  .def-question-no {
+    padding-inline: 0.44rem;
+  }
+
+  .def-feedback {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    justify-self: start;
+    text-align: left;
+  }
+
+  .def-feedback:empty {
+    display: none;
+  }
+
+  .def-options button {
+    min-height: 2.75rem;
+  }
+}
+
+@media (max-width: 472px) {
+  .def-hud {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .def-audio {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}
+
+@media (max-width: 390px) {
+  .def-progress > div {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .def-rule {
+    grid-column: 1 / -1;
+  }
+
+  .def-options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (orientation: landscape) and (max-height: 530px) {
+  .def-scene {
+    --turret-size: min(20cqw, 62cqh);
+    --zombie-size: min(18cqw, 72cqh);
+  }
+
+  .def-hud {
+    top: max(0.3rem, env(safe-area-inset-top));
+  }
+
+  .def-hud .practice-modes button,
+  .def-timer {
+    min-height: 2.4rem;
+  }
+
+  .def-progress {
+    min-height: 0;
+    padding-block: 0.3rem;
+  }
+
+  .def-progress > div {
+    grid-template-columns: auto auto auto minmax(2.7rem, 1fr);
+    gap: 0.36rem;
+  }
+
+  .def-progress meter {
+    grid-column: auto;
+  }
+
+  .def-question {
+    gap: 0.29rem;
+    padding-top: 0.38rem;
+  }
+
+  .def-question-scroll h2 {
+    margin-bottom: 0.4rem;
+    font-size: clamp(1rem, 2.15vw, 1.45rem);
+  }
+
+  .def-options button {
+    min-height: 2.5rem;
+    padding-block: 0.32rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .def-zombie,
+  .def-hp i {
+    transition: none;
+  }
+
+  .def-zombie .def-walk,
+  .def-zombie.defeated .def-walk,
+  .def-turret img.firing,
+  .def-shot,
+  .def-shot i::before,
+  .def-shot i::after {
+    animation: none;
+  }
+
+  .def-zombie.defeated .def-walk {
+    filter: grayscale(0.7);
+    opacity: 0.45;
+  }
+
+  .def-shot {
+    bottom: var(--hit-y);
+    left: var(--target-x);
+  }
+
+  .def-shot i::before {
+    display: none;
+  }
+}

@@ -10,6 +10,7 @@
     "start:server": "tsx server/src/index.ts",
     "build:server": "tsc --noEmit -p tsconfig.server.json",
     "build": "tsc && vite build",
+    "build:cloudflare": "npm run prisma:generate && tsc && vite build --outDir dist-cloudflare --emptyOutDir && npm run build:server",
     "zeabur:build": "npm run prisma:generate && npm run build && npm run build:server",
     "zeabur:start": "npm run prisma:deploy && npm start",
     "preview": "vite preview",
@@ -19,6 +20,7 @@
     "prisma:studio": "prisma studio --schema server/prisma/schema.prisma"
   },
   "dependencies": {
+    "@prisma/adapter-pg": "6.19.0",
     "@prisma/client": "^6.19.0",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",

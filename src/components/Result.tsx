@@ -15,11 +15,13 @@ export default function Result({
   score, 
   total, 
   questionResults = [],
+  defended = false,
   onRetry 
 }: { 
   score: number; 
   total: number; 
   questionResults?: QuestionResult[];
+  defended?: boolean;
   onRetry: () => void 
 }) {
   const [showDetails, setShowDetails] = useState(false);
@@ -99,7 +101,7 @@ export default function Result({
           {icon}
         </motion.div>
         
-        <h2 className="text-2xl md:text-3xl font-black text-white mb-2 tracking-widest drop-shadow-md">测试完成</h2>
+        <h2 className="text-2xl md:text-3xl font-black text-white mb-2 tracking-widest drop-shadow-md">{defended ? '防守成功 · 练习完成' : '测试完成'}</h2>
         <p className="text-white/70 mb-6 font-medium">{message}</p>
 
         <div className="flex w-full justify-between items-center bg-black/20 border border-white/10 rounded-2xl p-4 md:p-6 mb-6 shadow-inner">
@@ -171,7 +173,7 @@ export default function Result({
                           <div className="flex items-start">
                             <CheckCircle className="w-4 h-4 text-emerald-400 mr-2 shrink-0 mt-0.5" />
                             <div>
-                              <span className="text-white/50">正确答案：</span>
+                              <span className="text-white/50">{result.question.type === 'fill_in_the_blanks' ? '参考答案' : '正确答案'}：</span>
                               <span className="text-emerald-200">{formatCorrectAnswer(result)}</span>
                             </div>
                           </div>

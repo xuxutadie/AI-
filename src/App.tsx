@@ -55,6 +55,7 @@ export default function App() {
   const [track, setTrack] = useState<PracticeTrack | null>(null);
   const [pkResult, setPkResult] = useState<PKMatchResult | null>(null);
   const [score, setScore] = useState<number>(0);
+  const [defended, setDefended] = useState(false);
   const [totalQuestions, setTotalQuestions] = useState<number>(0);
   const [questionResults, setQuestionResults] = useState<{
     question: Question;
@@ -136,7 +137,8 @@ export default function App() {
     earnedPoints: number;
     maxPoints: number;
     isCorrect: boolean;
-  }[]) => {
+  }[], wonDefense = false) => {
+    setDefended(wonDefense);
     setScore(finalScore);
     setTotalQuestions(total);
     if (results) {
@@ -228,7 +230,7 @@ export default function App() {
           {currentScreen === 'pk_result' && pkResult && (
             <PKResult result={pkResult} onBack={() => setCurrentScreen('selection')} />
           )}
-          {currentScreen === 'result' && <Result score={score} total={totalQuestions} questionResults={questionResults} onRetry={() => setCurrentScreen('selection')} />}
+          {currentScreen === 'result' && <Result score={score} total={totalQuestions} defended={defended} questionResults={questionResults} onRetry={() => setCurrentScreen('selection')} />}
           {currentScreen === 'admin' && <AdminPanel onExit={() => setCurrentScreen('selection')} />}
         </div>
       )}
