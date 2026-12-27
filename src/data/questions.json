@@ -8509,7 +8509,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "1. 下列属于人工智能应用的是（）",
+    "question": "下列属于人工智能应用的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -8527,7 +8527,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "2. 语音识别技术可以（）",
+    "question": "语音识别技术可以（）",
     "points": 2,
     "answer": [
       "A",
@@ -8545,7 +8545,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "3. 使用AI时，禁止做的事有（）",
+    "question": "使用AI时，禁止做的事有（）",
     "points": 2,
     "answer": [
       "B",
@@ -8563,7 +8563,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "4. 给AI写提示词，正确的做法是（）",
+    "question": "给AI写提示词，正确的做法是（）",
     "points": 2,
     "answer": [
       "A",
@@ -8582,7 +8582,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "5. 判断AI内容是否正确，要看（）",
+    "question": "判断AI内容是否正确，要看（）",
     "points": 2,
     "answer": [
       "A",
@@ -8601,7 +8601,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "6. 人工智能运行的基础是（）",
+    "question": "人工智能运行的基础是（）",
     "points": 2,
     "answer": [
       "B",
@@ -8620,7 +8620,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "7. 生活中的AI应用有（）",
+    "question": "生活中的AI应用有（）",
     "points": 2,
     "answer": [
       "A",
@@ -8640,7 +8640,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "8. 保护个人隐私，要做到（）",
+    "question": "保护个人隐私，要做到（）",
     "points": 2,
     "answer": [
       "A",
@@ -8658,7 +8658,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "9. 图像识别能识别的是（）",
+    "question": "图像识别能识别的是（）",
     "points": 2,
     "answer": [
       "B",
@@ -8677,7 +8677,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "10. 用AI做的错误行为有（）",
+    "question": "用AI做的错误行为有（）",
     "points": 2,
     "answer": [
       "B",
@@ -8696,7 +8696,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "11. 人机协作创作的正确步骤是（）",
+    "question": "人机协作创作的正确步骤是（）",
     "points": 2,
     "answer": [
       "A",
@@ -8715,7 +8715,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "12. 自然语言处理的应用有（）",
+    "question": "自然语言处理的应用有（）",
     "points": 2,
     "answer": [
       "A",
@@ -8734,7 +8734,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "13. 选择AI工具，要考虑（）",
+    "question": "选择AI工具，要考虑（）",
     "points": 2,
     "answer": [
       "B",
@@ -8753,7 +8753,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "14. AI不能代替人类的地方有（）",
+    "question": "AI不能代替人类的地方有（）",
     "points": 2,
     "answer": [
       "A",
@@ -8772,7 +8772,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "15. 合规使用AI的要求是（）",
+    "question": "合规使用AI的要求是（）",
     "points": 2,
     "answer": [
       "A",
@@ -8791,7 +8791,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "16. 属于AI感知技术的是（）",
+    "question": "属于AI感知技术的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -8809,7 +8809,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "17. AI生成内容可能存在的问题（）",
+    "question": "AI生成内容可能存在的问题（）",
     "points": 2,
     "answer": [
       "B",
@@ -8828,7 +8828,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "18. 符合AI伦理的行为是（）",
+    "question": "符合AI伦理的行为是（）",
     "points": 2,
     "answer": [
       "B",
@@ -8846,7 +8846,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "19. 提示词中不能出现（）",
+    "question": "提示词中不能出现（）",
     "points": 2,
     "answer": [
       "B",
@@ -8865,7 +8865,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "20. AI能帮我们做的事（）",
+    "question": "AI能帮我们做的事（）",
     "points": 2,
     "answer": [
       "A",
@@ -8884,7 +8884,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "21. 智能家电的AI功能有（）",
+    "question": "智能家电的AI功能有（）",
     "points": 2,
     "answer": [
       "A",
@@ -8903,7 +8903,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "22. 小学生使用AI的正确态度（）",
+    "question": "小学生使用AI的正确态度（）",
     "points": 2,
     "answer": [
       "A",
@@ -8921,7 +8921,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "23. 正确使用数据的方式（）",
+    "question": "正确使用数据的方式（）",
     "points": 2,
     "answer": [
       "B",
@@ -8940,7 +8940,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "24. AI辅助学习的正确做法（）",
+    "question": "AI辅助学习的正确做法（）",
     "points": 2,
     "answer": [
       "A",
@@ -8959,7 +8959,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "25. AI创作的正确方式（）",
+    "question": "AI创作的正确方式（）",
     "points": 2,
     "answer": [
       "A",
@@ -8978,7 +8978,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "26. 机器学习的特点是（）",
+    "question": "机器学习的特点是（）",
     "points": 2,
     "answer": [
       "A",
@@ -8997,7 +8997,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "27. 智能推荐的依据是（）",
+    "question": "智能推荐的依据是（）",
     "points": 2,
     "answer": [
       "B",
@@ -9015,7 +9015,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "28. 下列属于个人隐私的是（）",
+    "question": "下列属于个人隐私的是（）",
     "points": 2,
     "answer": [
       "B",
@@ -9034,7 +9034,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "29. AI伦理的核心是（）",
+    "question": "AI伦理的核心是（）",
     "points": 2,
     "answer": [
       "A",
@@ -9053,7 +9053,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "30. AI工具的操作要求（）",
+    "question": "AI工具的操作要求（）",
     "points": 2,
     "answer": [
       "A",
@@ -9072,7 +9072,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "31. 属于AI生活服务的是（）",
+    "question": "属于AI生活服务的是（）",
     "points": 2,
     "answer": [
       "B",
@@ -9091,7 +9091,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "32. 提示词的作用是（）",
+    "question": "提示词的作用是（）",
     "points": 2,
     "answer": [
       "A",
@@ -9110,7 +9110,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "33. 违反版权的行为有（）",
+    "question": "违反版权的行为有（）",
     "points": 2,
     "answer": [
       "B",
@@ -9129,7 +9129,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "34. 人工智能的发展趋势（）",
+    "question": "人工智能的发展趋势（）",
     "points": 2,
     "answer": [
       "A",
@@ -9148,7 +9148,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "35. AI助力绿色低碳的方式（）",
+    "question": "AI助力绿色低碳的方式（）",
     "points": 2,
     "answer": [
       "A",
@@ -9167,7 +9167,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "36. 小学生应具备的AI素养（）",
+    "question": "小学生应具备的AI素养（）",
     "points": 2,
     "answer": [
       "A",
@@ -9186,7 +9186,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "37. AI助力健康生活的方式（）",
+    "question": "AI助力健康生活的方式（）",
     "points": 2,
     "answer": [
       "A",
@@ -9205,7 +9205,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "38. AI生成错误的原因（）",
+    "question": "AI生成错误的原因（）",
     "points": 2,
     "answer": [
       "A",
@@ -9224,7 +9224,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "39. 智能安防的AI应用（）",
+    "question": "智能安防的AI应用（）",
     "points": 2,
     "answer": [
       "A",
@@ -9243,7 +9243,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "40. 人机协作的优势（）",
+    "question": "人机协作的优势（）",
     "points": 2,
     "answer": [
       "A",
@@ -9262,7 +9262,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "41. AI办公的应用有（）",
+    "question": "AI办公的应用有（）",
     "points": 2,
     "answer": [
       "B",
@@ -9281,7 +9281,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "42. 使用AI要避免的行为（）",
+    "question": "使用AI要避免的行为（）",
     "points": 2,
     "answer": [
       "A",
@@ -9300,7 +9300,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "43. AI的局限性有（）",
+    "question": "AI的局限性有（）",
     "points": 2,
     "answer": [
       "A",
@@ -9319,7 +9319,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "44. 文明使用AI要做到（）",
+    "question": "文明使用AI要做到（）",
     "points": 2,
     "answer": [
       "A",
@@ -9338,7 +9338,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "45. 保护数据安全的做法（）",
+    "question": "保护数据安全的做法（）",
     "points": 2,
     "answer": [
       "A",
@@ -9357,7 +9357,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "46. AI辅助设计的内容（）",
+    "question": "AI辅助设计的内容（）",
     "points": 2,
     "answer": [
       "A",
@@ -9376,7 +9376,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "47. 公平使用AI要做到（）",
+    "question": "公平使用AI要做到（）",
     "points": 2,
     "answer": [
       "A",
@@ -9395,7 +9395,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "48. 处理AI生成内容的正确方式（）",
+    "question": "处理AI生成内容的正确方式（）",
     "points": 2,
     "answer": [
       "A",
@@ -9414,7 +9414,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "49. 智能交通的AI应用（）",
+    "question": "智能交通的AI应用（）",
     "points": 2,
     "answer": [
       "A",
@@ -9433,7 +9433,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "50. 学习人工智能的意义（）",
+    "question": "学习人工智能的意义（）",
     "points": 2,
     "answer": [
       "A",
@@ -9452,7 +9452,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "51. AI在教育中的应用（）",
+    "question": "AI在教育中的应用（）",
     "points": 2,
     "answer": [
       "A",
@@ -9471,7 +9471,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "52. 提示词可以设置的风格（）",
+    "question": "提示词可以设置的风格（）",
     "points": 2,
     "answer": [
       "A",
@@ -9490,7 +9490,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "53. 修改AI内容的正确原则（）",
+    "question": "修改AI内容的正确原则（）",
     "points": 2,
     "answer": [
       "A",
@@ -9509,7 +9509,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "54. AI对学习的帮助（）",
+    "question": "AI对学习的帮助（）",
     "points": 2,
     "answer": [
       "A",
@@ -9528,7 +9528,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "55. 保护隐私的技术方法（）",
+    "question": "保护隐私的技术方法（）",
     "points": 2,
     "answer": [
       "A",
@@ -9547,7 +9547,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "56. 智能服务类AI有（）",
+    "question": "智能服务类AI有（）",
     "points": 2,
     "answer": [
       "A",
@@ -9566,7 +9566,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "57. 诚信使用AI要做到（）",
+    "question": "诚信使用AI要做到（）",
     "points": 2,
     "answer": [
       "A",
@@ -9585,7 +9585,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "58. 智能识别能识别的内容（）",
+    "question": "智能识别能识别的内容（）",
     "points": 2,
     "answer": [
       "A",
@@ -9604,7 +9604,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "59. 小学生使用AI的底线（）",
+    "question": "小学生使用AI的底线（）",
     "points": 2,
     "answer": [
       "A",
@@ -9623,7 +9623,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "60. 科技伦理的核心（）",
+    "question": "科技伦理的核心（）",
     "points": 2,
     "answer": [
       "A",
@@ -9642,7 +9642,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "61. AI带来的好处（）",
+    "question": "AI带来的好处（）",
     "points": 2,
     "answer": [
       "A",
@@ -9661,7 +9661,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "62. 下列属于AI工具的是（）",
+    "question": "下列属于AI工具的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -9679,7 +9679,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "63. AI生成错误，正确做法是（）",
+    "question": "AI生成错误，正确做法是（）",
     "points": 2,
     "answer": [
       "B",
@@ -9697,7 +9697,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "64. AI的正确用途有（）",
+    "question": "AI的正确用途有（）",
     "points": 2,
     "answer": [
       "B",
@@ -9715,7 +9715,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "65. 人机协作的核心原则（）",
+    "question": "人机协作的核心原则（）",
     "points": 2,
     "answer": [
       "A",
@@ -9734,7 +9734,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "66. AI技术的分类（）",
+    "question": "AI技术的分类（）",
     "points": 2,
     "answer": [
       "A",
@@ -9753,7 +9753,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "67. AI生成内容要（）",
+    "question": "AI生成内容要（）",
     "points": 2,
     "answer": [
       "A",
@@ -9772,7 +9772,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "68. 不能使用的AI工具（）",
+    "question": "不能使用的AI工具（）",
     "points": 2,
     "answer": [
       "A",
@@ -9791,7 +9791,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "69. AI的社会责任（）",
+    "question": "AI的社会责任（）",
     "points": 2,
     "answer": [
       "A",
@@ -9810,7 +9810,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "70. 小学生学习AI的重点（）",
+    "question": "小学生学习AI的重点（）",
     "points": 2,
     "answer": [
       "A",
@@ -9829,7 +9829,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "71. 智能穿戴的AI功能（）",
+    "question": "智能穿戴的AI功能（）",
     "points": 2,
     "answer": [
       "A",
@@ -9848,7 +9848,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "72. 提示词清晰的要求（）",
+    "question": "提示词清晰的要求（）",
     "points": 2,
     "answer": [
       "A",
@@ -9867,7 +9867,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "73. AI可以生成的内容（）",
+    "question": "AI可以生成的内容（）",
     "points": 2,
     "answer": [
       "B",
@@ -9886,7 +9886,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "74. AI伦理的底线（）",
+    "question": "AI伦理的底线（）",
     "points": 2,
     "answer": [
       "A",
@@ -9905,7 +9905,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "75. AI可助力推广的绿色出行方式是（）",
+    "question": "AI可助力推广的绿色出行方式是（）",
     "points": 2,
     "answer": [
       "A",
@@ -9924,7 +9924,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "76. 属于AI辅助创作的是（）",
+    "question": "属于AI辅助创作的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -9943,7 +9943,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "77. AI创作的版权归属（）",
+    "question": "AI创作的版权归属（）",
     "points": 2,
     "answer": [
       "A",
@@ -9961,7 +9961,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "78. 防范AI风险的做法（）",
+    "question": "防范AI风险的做法（）",
     "points": 2,
     "answer": [
       "A",
@@ -9980,7 +9980,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "79. AI情境题的特点（）",
+    "question": "AI情境题的特点（）",
     "points": 2,
     "answer": [
       "A",
@@ -9999,7 +9999,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "80. 人工智能的核心特点（）",
+    "question": "人工智能的核心特点（）",
     "points": 2,
     "answer": [
       "B",
@@ -10018,7 +10018,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "81. 语音输入法的优势（）",
+    "question": "语音输入法的优势（）",
     "points": 2,
     "answer": [
       "A",
@@ -10036,7 +10036,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "82. AI绘画可以画（）",
+    "question": "AI绘画可以画（）",
     "points": 2,
     "answer": [
       "A",
@@ -10055,7 +10055,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "83. 人类与AI的关系（）",
+    "question": "人类与AI的关系（）",
     "points": 2,
     "answer": [
       "A",
@@ -10074,7 +10074,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "84. AI不能用来做（）",
+    "question": "AI不能用来做（）",
     "points": 2,
     "answer": [
       "A",
@@ -10093,7 +10093,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "85. AI在健康方面的应用（）",
+    "question": "AI在健康方面的应用（）",
     "points": 2,
     "answer": [
       "A",
@@ -10112,7 +10112,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "86. 提示词可以包含的内容（）",
+    "question": "提示词可以包含的内容（）",
     "points": 2,
     "answer": [
       "A",
@@ -10131,7 +10131,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "87. AI分类技术有（）",
+    "question": "AI分类技术有（）",
     "points": 2,
     "answer": [
       "A",
@@ -10150,7 +10150,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "88. AI创作的过程材料（）",
+    "question": "AI创作的过程材料（）",
     "points": 2,
     "answer": [
       "A",
@@ -10169,7 +10169,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "89. 合规AI工具的特点（）",
+    "question": "合规AI工具的特点（）",
     "points": 2,
     "answer": [
       "A",
@@ -10188,7 +10188,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "90. AI辅助生活的应用（）",
+    "question": "AI辅助生活的应用（）",
     "points": 2,
     "answer": [
       "A",
@@ -10207,7 +10207,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "91. AI使用的公平性（）",
+    "question": "AI使用的公平性（）",
     "points": 2,
     "answer": [
       "A",
@@ -10226,7 +10226,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "92. 正确使用数据的要求（）",
+    "question": "正确使用数据的要求（）",
     "points": 2,
     "answer": [
       "A",
@@ -10245,7 +10245,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "93. AI技术的实际应用（）",
+    "question": "AI技术的实际应用（）",
     "points": 2,
     "answer": [
       "A",
@@ -10264,7 +10264,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "94. 使用AI的规范（）",
+    "question": "使用AI的规范（）",
     "points": 2,
     "answer": [
       "A",
@@ -10283,7 +10283,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "95. AI的创新应用（）",
+    "question": "AI的创新应用（）",
     "points": 2,
     "answer": [
       "A",
@@ -10302,7 +10302,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "96. 人工智能思维包括（）",
+    "question": "人工智能思维包括（）",
     "points": 2,
     "answer": [
       "A",
@@ -10321,7 +10321,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "97. 保护他人隐私的做法（）",
+    "question": "保护他人隐私的做法（）",
     "points": 2,
     "answer": [
       "A",
@@ -10340,7 +10340,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "98. AI在医疗中的应用（）",
+    "question": "AI在医疗中的应用（）",
     "points": 2,
     "answer": [
       "A",
@@ -10359,7 +10359,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "99. AI创作的原创性要求（）",
+    "question": "AI创作的原创性要求（）",
     "points": 2,
     "answer": [
       "A",
@@ -10398,7 +10398,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "1. 下列属于人工智能核心概念的是（）",
+    "question": "下列属于人工智能核心概念的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -10416,7 +10416,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "2. 属于AI语音类技术的是（）",
+    "question": "属于AI语音类技术的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -10434,7 +10434,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "3. 下列属于AI伦理禁止行为的是（）",
+    "question": "下列属于AI伦理禁止行为的是（）",
     "points": 2,
     "answer": [
       "B",
@@ -10453,7 +10453,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "4. 使用AI提示词的正确要素有（）",
+    "question": "使用AI提示词的正确要素有（）",
     "points": 2,
     "answer": [
       "A",
@@ -10472,7 +10472,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "5. AI生成内容的核查维度包括（）",
+    "question": "AI生成内容的核查维度包括（）",
     "points": 2,
     "answer": [
       "A",
@@ -10491,7 +10491,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "6. 人工智能的基础支撑要素是（）",
+    "question": "人工智能的基础支撑要素是（）",
     "points": 2,
     "answer": [
       "A",
@@ -10510,7 +10510,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "7. 属于生活中AI应用的组合是（）",
+    "question": "属于生活中AI应用的组合是（）",
     "points": 2,
     "answer": [
       "A",
@@ -10529,7 +10529,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "8. 保护个人隐私的正确做法是（）",
+    "question": "保护个人隐私的正确做法是（）",
     "points": 2,
     "answer": [
       "A",
@@ -10547,7 +10547,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "9. 图像识别技术可识别的内容是（）",
+    "question": "图像识别技术可识别的内容是（）",
     "points": 2,
     "answer": [
       "A",
@@ -10566,7 +10566,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "10. 下列属于AI工具滥用的是（）",
+    "question": "下列属于AI工具滥用的是（）",
     "points": 2,
     "answer": [
       "B",
@@ -10585,7 +10585,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "11. 人机协作创作的正确流程是（）",
+    "question": "人机协作创作的正确流程是（）",
     "points": 2,
     "answer": [
       "A",
@@ -10604,7 +10604,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "12. 自然语言处理的应用场景有（）",
+    "question": "自然语言处理的应用场景有（）",
     "points": 2,
     "answer": [
       "A",
@@ -10623,7 +10623,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "13. 选择AI工具的合理依据是（）",
+    "question": "选择AI工具的合理依据是（）",
     "points": 2,
     "answer": [
       "A",
@@ -10642,7 +10642,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "14. 人工智能无法替代人类的能力是（）",
+    "question": "人工智能无法替代人类的能力是（）",
     "points": 2,
     "answer": [
       "A",
@@ -10661,7 +10661,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "15. 合规使用AI工具的要求是（）",
+    "question": "合规使用AI工具的要求是（）",
     "points": 2,
     "answer": [
       "A",
@@ -10679,7 +10679,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "16. 下列属于AI感知技术的是（）",
+    "question": "下列属于AI感知技术的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -10697,7 +10697,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "17. AI生成内容的风险包括（）",
+    "question": "AI生成内容的风险包括（）",
     "points": 2,
     "answer": [
       "A",
@@ -10716,7 +10716,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "18. 下列行为符合AI伦理的是（）",
+    "question": "下列行为符合AI伦理的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -10734,7 +10734,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "19. 提示词的禁忌内容是（）",
+    "question": "提示词的禁忌内容是（）",
     "points": 2,
     "answer": [
       "B",
@@ -10753,7 +10753,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "20. 人工智能的正向作用是（）",
+    "question": "人工智能的正向作用是（）",
     "points": 2,
     "answer": [
       "A",
@@ -10772,7 +10772,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "21. 智能家电的AI功能有（）",
+    "question": "智能家电的AI功能有（）",
     "points": 2,
     "answer": [
       "A",
@@ -10791,7 +10791,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "22. 初中生使用AI的正确态度是（）",
+    "question": "初中生使用AI的正确态度是（）",
     "points": 2,
     "answer": [
       "A",
@@ -10809,7 +10809,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "23. 下列属于数据合规使用的是（）",
+    "question": "下列属于数据合规使用的是（）",
     "points": 2,
     "answer": [
       "B",
@@ -10828,7 +10828,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "24. AI辅助学习的正确方式是（）",
+    "question": "AI辅助学习的正确方式是（）",
     "points": 2,
     "answer": [
       "A",
@@ -10847,7 +10847,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "25. 属于AI创作合规行为的是（）",
+    "question": "属于AI创作合规行为的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -10866,7 +10866,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "26. 下列属于机器学习特点的是（）",
+    "question": "下列属于机器学习特点的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -10884,7 +10884,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "27. 智能推荐的依据是（）",
+    "question": "智能推荐的依据是（）",
     "points": 2,
     "answer": [
       "A",
@@ -10903,7 +10903,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "28. 下列属于隐私信息的是（）",
+    "question": "下列属于隐私信息的是（）",
     "points": 2,
     "answer": [
       "B",
@@ -10922,7 +10922,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "29. 人工智能伦理的核心是（）",
+    "question": "人工智能伦理的核心是（）",
     "points": 2,
     "answer": [
       "A",
@@ -10941,7 +10941,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "30. AI工具操作的基本要求是（）",
+    "question": "AI工具操作的基本要求是（）",
     "points": 2,
     "answer": [
       "A",
@@ -10960,7 +10960,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "31. 下列属于AI生活服务应用的是（）",
+    "question": "下列属于AI生活服务应用的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -10979,7 +10979,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "32. 提示词的作用包括（）",
+    "question": "提示词的作用包括（）",
     "points": 2,
     "answer": [
       "A",
@@ -10998,7 +10998,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "33. 下列行为违反版权规范的是（）",
+    "question": "下列行为违反版权规范的是（）",
     "points": 2,
     "answer": [
       "B",
@@ -11017,7 +11017,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "34. 人工智能的发展趋势是（）",
+    "question": "人工智能的发展趋势是（）",
     "points": 2,
     "answer": [
       "A",
@@ -11036,7 +11036,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "35. 属于绿色低碳与AI结合的是（）",
+    "question": "属于绿色低碳与AI结合的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -11055,7 +11055,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "36. 下列属于AI核心素养的是（）",
+    "question": "下列属于AI核心素养的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -11074,7 +11074,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "37. 健康生活与AI结合的是（）",
+    "question": "健康生活与AI结合的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -11093,7 +11093,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "38. AI生成错误的原因是（）",
+    "question": "AI生成错误的原因是（）",
     "points": 2,
     "answer": [
       "A",
@@ -11112,7 +11112,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "39. 下列属于智能安防AI应用的是（）",
+    "question": "下列属于智能安防AI应用的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -11131,7 +11131,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "40. 人机协作的优势是（）",
+    "question": "人机协作的优势是（）",
     "points": 2,
     "answer": [
       "A",
@@ -11150,7 +11150,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "41. 下列属于AI办公应用的是（）",
+    "question": "下列属于AI办公应用的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -11169,7 +11169,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "42. 初中生使用AI需避免的是（）",
+    "question": "初中生使用AI需避免的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -11188,7 +11188,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "43. 下列属于AI技术局限性的是（）",
+    "question": "下列属于AI技术局限性的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -11207,7 +11207,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "44. 文明使用AI的要求是（）",
+    "question": "文明使用AI的要求是（）",
     "points": 2,
     "answer": [
       "A",
@@ -11226,7 +11226,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "45. 下列属于数据安全保护的是（）",
+    "question": "下列属于数据安全保护的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -11245,7 +11245,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "46. 属于AI辅助设计的是（）",
+    "question": "属于AI辅助设计的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -11264,7 +11264,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "47. 下列属于公平使用AI的是（）",
+    "question": "下列属于公平使用AI的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -11283,7 +11283,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "48. AI内容处理的正确方式是（）",
+    "question": "AI内容处理的正确方式是（）",
     "points": 2,
     "answer": [
       "A",
@@ -11302,7 +11302,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "49. 下列属于智能交通AI应用的是（）",
+    "question": "下列属于智能交通AI应用的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -11321,7 +11321,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "50. 学习AI的意义是（）",
+    "question": "学习AI的意义是（）",
     "points": 2,
     "answer": [
       "A",
@@ -11340,7 +11340,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "51. 下列属于AI教育应用的是（）",
+    "question": "下列属于AI教育应用的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -11359,7 +11359,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "52. 提示词风格指令可选择（）",
+    "question": "提示词风格指令可选择（）",
     "points": 2,
     "answer": [
       "A",
@@ -11378,7 +11378,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "53. 下列属于AI创作修改原则的是（）",
+    "question": "下列属于AI创作修改原则的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -11397,7 +11397,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "54. 人工智能对学习的帮助是（）",
+    "question": "人工智能对学习的帮助是（）",
     "points": 2,
     "answer": [
       "A",
@@ -11416,7 +11416,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "55. 隐私保护的技术手段是（）",
+    "question": "隐私保护的技术手段是（）",
     "points": 2,
     "answer": [
       "A",
@@ -11435,7 +11435,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "56. 下列属于智能服务AI应用的是（）",
+    "question": "下列属于智能服务AI应用的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -11454,7 +11454,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "57. 下列属于诚信使用AI的是（）",
+    "question": "下列属于诚信使用AI的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -11473,7 +11473,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "58. 智能识别可识别的类型是（）",
+    "question": "智能识别可识别的类型是（）",
     "points": 2,
     "answer": [
       "A",
@@ -11492,7 +11492,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "59. 初中生使用AI的边界是（）",
+    "question": "初中生使用AI的边界是（）",
     "points": 2,
     "answer": [
       "A",
@@ -11511,7 +11511,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "60. 下列属于科技伦理的是（）",
+    "question": "下列属于科技伦理的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -11530,7 +11530,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "61. 人工智能的积极影响是（）",
+    "question": "人工智能的积极影响是（）",
     "points": 2,
     "answer": [
       "A",
@@ -11549,7 +11549,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "62. 下列属于AI工具类型的是（）",
+    "question": "下列属于AI工具类型的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -11568,7 +11568,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "63. 下列属于AI错误处理方式的是（）",
+    "question": "下列属于AI错误处理方式的是（）",
     "points": 2,
     "answer": [
       "B",
@@ -11586,7 +11586,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "64. 下列属于AI合规用途的是（）",
+    "question": "下列属于AI合规用途的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -11605,7 +11605,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "65. 人机协作的核心原则是（）",
+    "question": "人机协作的核心原则是（）",
     "points": 2,
     "answer": [
       "A",
@@ -11624,7 +11624,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "66. 下列属于AI技术分类的是（）",
+    "question": "下列属于AI技术分类的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -11643,7 +11643,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "67. 下列属于AI内容合规的是（）",
+    "question": "下列属于AI内容合规的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -11662,7 +11662,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "68. 下列属于AI工具选择误区的是（）",
+    "question": "下列属于AI工具选择误区的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -11681,7 +11681,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "69. 下列属于AI社会责任的是（）",
+    "question": "下列属于AI社会责任的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -11700,7 +11700,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "70. 下列属于AI学习重点的是（）",
+    "question": "下列属于AI学习重点的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -11719,7 +11719,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "71. 下列属于智能穿戴AI功能的是（）",
+    "question": "下列属于智能穿戴AI功能的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -11738,7 +11738,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "72. 下列属于提示词清晰性的是（）",
+    "question": "下列属于提示词清晰性的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -11757,7 +11757,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "73. 下列属于AI生成内容的是（）",
+    "question": "下列属于AI生成内容的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -11776,7 +11776,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "74. 下列属于AI伦理底线的是（）",
+    "question": "下列属于AI伦理底线的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -11795,7 +11795,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "75. 下列属于绿色出行方式的是（）",
+    "question": "下列属于绿色出行方式的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -11814,7 +11814,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "76. 下列属于AI辅助创作的是（）",
+    "question": "下列属于AI辅助创作的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -11833,7 +11833,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "77. 下列属于AI生成内容版权归属的是（）",
+    "question": "下列属于AI生成内容版权归属的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -11851,7 +11851,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "78. 下列属于AI风险防范的是（）",
+    "question": "下列属于AI风险防范的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -11870,7 +11870,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "79. 下列属于AI情境题特点的是（）",
+    "question": "下列属于AI情境题特点的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -11889,7 +11889,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "80. 下列属于AI核心特点的是（）",
+    "question": "下列属于AI核心特点的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -11908,7 +11908,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "81. 下列属于AI语音输入法的优势是（）",
+    "question": "下列属于AI语音输入法的优势是（）",
     "points": 2,
     "answer": [
       "A",
@@ -11926,7 +11926,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "82. 下列属于AI绘画合规内容的是（）",
+    "question": "下列属于AI绘画合规内容的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -11945,7 +11945,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "83. 下列属于人类与AI的关系是（）",
+    "question": "下列属于人类与AI的关系是（）",
     "points": 2,
     "answer": [
       "A",
@@ -11964,7 +11964,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "84. 下列属于AI工具禁止用途的是（）",
+    "question": "下列属于AI工具禁止用途的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -11983,7 +11983,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "85. 下列属于AI健康应用的是（）",
+    "question": "下列属于AI健康应用的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -12002,7 +12002,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "86. 下列属于AI提示词合法内容的是（）",
+    "question": "下列属于AI提示词合法内容的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -12021,7 +12021,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "87. 下列属于AI分类技术的是（）",
+    "question": "下列属于AI分类技术的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -12040,7 +12040,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "88. 下列属于AI创作过程材料的是（）",
+    "question": "下列属于AI创作过程材料的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -12059,7 +12059,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "89. 下列属于AI合规工具特点的是（）",
+    "question": "下列属于AI合规工具特点的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -12078,7 +12078,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "90. 下列属于AI辅助生活的是（）",
+    "question": "下列属于AI辅助生活的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -12097,7 +12097,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "91. 下列属于AI伦理公平性的是（）",
+    "question": "下列属于AI伦理公平性的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -12116,7 +12116,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "92. 下列属于AI数据使用的是（）",
+    "question": "下列属于AI数据使用的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -12135,7 +12135,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "93. 下列属于AI技术应用的是（）",
+    "question": "下列属于AI技术应用的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -12154,7 +12154,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "94. 下列属于AI使用规范的是（）",
+    "question": "下列属于AI使用规范的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -12173,7 +12173,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "95. 下列属于AI创新应用的是（）",
+    "question": "下列属于AI创新应用的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -12192,7 +12192,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "96. 下列属于AI思维的是（）",
+    "question": "下列属于AI思维的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -12211,7 +12211,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "97. 下列属于AI保护他人隐私的是（）",
+    "question": "下列属于AI保护他人隐私的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -12230,7 +12230,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "98. 下列属于AI智能医疗应用的是（）",
+    "question": "下列属于AI智能医疗应用的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -12249,7 +12249,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "99. 下列属于AI创作原创性的是（）",
+    "question": "下列属于AI创作原创性的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -17059,7 +17059,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "81. 语音输入法的优势（）",
+    "question": "语音输入法的优势（）",
     "points": 2,
     "answer": [
       "A",
@@ -17119,7 +17119,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "13. 选择AI工具，要考虑（）",
+    "question": "选择AI工具，要考虑（）",
     "points": 2,
     "answer": [
       "B",
@@ -17186,7 +17186,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "28. 下列属于个人隐私的是（）",
+    "question": "下列属于个人隐私的是（）",
     "points": 2,
     "answer": [
       "B",
@@ -17220,7 +17220,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "13. 选择AI工具，要考虑（）",
+    "question": "选择AI工具，要考虑（）",
     "points": 2,
     "answer": [
       "B",
@@ -17254,7 +17254,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "57. 诚信使用AI要做到（）",
+    "question": "诚信使用AI要做到（）",
     "points": 2,
     "answer": [
       "A",
@@ -17399,7 +17399,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "26. 机器学习的特点是（）",
+    "question": "机器学习的特点是（）",
     "points": 2,
     "answer": [
       "A",
@@ -17490,7 +17490,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "9. 图像识别能识别的是（）",
+    "question": "图像识别能识别的是（）",
     "points": 2,
     "answer": [
       "B",
@@ -17509,7 +17509,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "64. AI的正确用途有（）",
+    "question": "AI的正确用途有（）",
     "points": 2,
     "answer": [
       "B",
@@ -17635,7 +17635,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "22. 小学生使用AI的正确态度（）",
+    "question": "小学生使用AI的正确态度（）",
     "points": 2,
     "answer": [
       "A",
@@ -17692,7 +17692,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "36. 小学生应具备的AI素养（）",
+    "question": "小学生应具备的AI素养（）",
     "points": 2,
     "answer": [
       "A",
@@ -17720,7 +17720,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "10. 用AI做的错误行为有（）",
+    "question": "用AI做的错误行为有（）",
     "points": 2,
     "answer": [
       "B",
@@ -17778,7 +17778,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "79. AI情境题的特点（）",
+    "question": "AI情境题的特点（）",
     "points": 2,
     "answer": [
       "A",
@@ -17797,7 +17797,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "40. 人机协作的优势（）",
+    "question": "人机协作的优势（）",
     "points": 2,
     "answer": [
       "A",
@@ -17873,7 +17873,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "7. 生活中的AI应用有（）",
+    "question": "生活中的AI应用有（）",
     "points": 2,
     "answer": [
       "A",
@@ -17902,7 +17902,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "6. 人工智能运行的基础是（）",
+    "question": "人工智能运行的基础是（）",
     "points": 2,
     "answer": [
       "B",
@@ -17921,7 +17921,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "26. 机器学习的特点是（）",
+    "question": "机器学习的特点是（）",
     "points": 2,
     "answer": [
       "A",
@@ -17988,7 +17988,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "74. AI伦理的底线（）",
+    "question": "AI伦理的底线（）",
     "points": 2,
     "answer": [
       "A",
@@ -18051,7 +18051,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "41. AI办公的应用有（）",
+    "question": "AI办公的应用有（）",
     "points": 2,
     "answer": [
       "B",
@@ -18070,7 +18070,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "39. 智能安防的AI应用（）",
+    "question": "智能安防的AI应用（）",
     "points": 2,
     "answer": [
       "A",
@@ -18203,7 +18203,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "31. 属于AI生活服务的是（）",
+    "question": "属于AI生活服务的是（）",
     "points": 2,
     "answer": [
       "B",
@@ -18321,7 +18321,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "66. AI技术的分类（）",
+    "question": "AI技术的分类（）",
     "points": 2,
     "answer": [
       "A",
@@ -18436,7 +18436,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "23. 正确使用数据的方式（）",
+    "question": "正确使用数据的方式（）",
     "points": 2,
     "answer": [
       "B",
@@ -18506,7 +18506,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "17. AI生成内容可能存在的问题（）",
+    "question": "AI生成内容可能存在的问题（）",
     "points": 2,
     "answer": [
       "B",
@@ -18525,7 +18525,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "9. 图像识别能识别的是（）",
+    "question": "图像识别能识别的是（）",
     "points": 2,
     "answer": [
       "B",
@@ -18553,7 +18553,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "68. 不能使用的AI工具（）",
+    "question": "不能使用的AI工具（）",
     "points": 2,
     "answer": [
       "A",
@@ -18626,7 +18626,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "3. 使用AI时，禁止做的事有（）",
+    "question": "使用AI时，禁止做的事有（）",
     "points": 2,
     "answer": [
       "B",
@@ -18644,7 +18644,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "66. AI技术的分类（）",
+    "question": "AI技术的分类（）",
     "points": 2,
     "answer": [
       "A",
@@ -18663,7 +18663,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "91. AI使用的公平性（）",
+    "question": "AI使用的公平性（）",
     "points": 2,
     "answer": [
       "A",
@@ -18691,7 +18691,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "65. 人机协作的核心原则（）",
+    "question": "人机协作的核心原则（）",
     "points": 2,
     "answer": [
       "A",
@@ -18755,7 +18755,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "41. AI办公的应用有（）",
+    "question": "AI办公的应用有（）",
     "points": 2,
     "answer": [
       "B",
@@ -18810,7 +18810,7 @@
     "grade": "1-6",
     "group": "primary",
     "type": "multiple",
-    "question": "69. AI的社会责任（）",
+    "question": "AI的社会责任（）",
     "points": 2,
     "answer": [
       "A",
@@ -23734,7 +23734,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "48. AI内容处理的正确方式是（）",
+    "question": "AI内容处理的正确方式是（）",
     "points": 2,
     "answer": [
       "A",
@@ -23753,7 +23753,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "64. 下列属于AI合规用途的是（）",
+    "question": "下列属于AI合规用途的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -23790,7 +23790,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "25. 属于AI创作合规行为的是（）",
+    "question": "属于AI创作合规行为的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -23809,7 +23809,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "65. 人机协作的核心原则是（）",
+    "question": "人机协作的核心原则是（）",
     "points": 2,
     "answer": [
       "A",
@@ -23828,7 +23828,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "26. 下列属于机器学习特点的是（）",
+    "question": "下列属于机器学习特点的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -23846,7 +23846,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "26. 下列属于机器学习特点的是（）",
+    "question": "下列属于机器学习特点的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -23882,7 +23882,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "26. 下列属于机器学习特点的是（）",
+    "question": "下列属于机器学习特点的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -24047,7 +24047,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "70. 下列属于AI学习重点的是（）",
+    "question": "下列属于AI学习重点的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -24090,7 +24090,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "20. 人工智能的正向作用是（）",
+    "question": "人工智能的正向作用是（）",
     "points": 2,
     "answer": [
       "A",
@@ -24124,7 +24124,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "2. 属于AI语音类技术的是（）",
+    "question": "属于AI语音类技术的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -24157,7 +24157,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "39. 下列属于智能安防AI应用的是（）",
+    "question": "下列属于智能安防AI应用的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -24236,7 +24236,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "61. 人工智能的积极影响是（）",
+    "question": "人工智能的积极影响是（）",
     "points": 2,
     "answer": [
       "A",
@@ -24294,7 +24294,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "87. 下列属于AI分类技术的是（）",
+    "question": "下列属于AI分类技术的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -24385,7 +24385,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "60. 下列属于科技伦理的是（）",
+    "question": "下列属于科技伦理的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -24422,7 +24422,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "81. 下列属于AI语音输入法的优势是（）",
+    "question": "下列属于AI语音输入法的优势是（）",
     "points": 2,
     "answer": [
       "A",
@@ -24458,7 +24458,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "39. 下列属于智能安防AI应用的是（）",
+    "question": "下列属于智能安防AI应用的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -24531,7 +24531,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "96. 下列属于AI思维的是（）",
+    "question": "下列属于AI思维的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -24625,7 +24625,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "6. 人工智能的基础支撑要素是（）",
+    "question": "人工智能的基础支撑要素是（）",
     "points": 2,
     "answer": [
       "A",
@@ -24659,7 +24659,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "12. 自然语言处理的应用场景有（）",
+    "question": "自然语言处理的应用场景有（）",
     "points": 2,
     "answer": [
       "A",
@@ -24678,7 +24678,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "38. AI生成错误的原因是（）",
+    "question": "AI生成错误的原因是（）",
     "points": 2,
     "answer": [
       "A",
@@ -24721,7 +24721,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "43. 下列属于AI技术局限性的是（）",
+    "question": "下列属于AI技术局限性的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -24782,7 +24782,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "60. 下列属于科技伦理的是（）",
+    "question": "下列属于科技伦理的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -24953,7 +24953,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "36. 下列属于AI核心素养的是（）",
+    "question": "下列属于AI核心素养的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -24972,7 +24972,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "37. 健康生活与AI结合的是（）",
+    "question": "健康生活与AI结合的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -25009,7 +25009,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "62. 下列属于AI工具类型的是（）",
+    "question": "下列属于AI工具类型的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -25037,7 +25037,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "3. 下列属于AI伦理禁止行为的是（）",
+    "question": "下列属于AI伦理禁止行为的是（）",
     "points": 2,
     "answer": [
       "B",
@@ -25167,7 +25167,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "27. 智能推荐的依据是（）",
+    "question": "智能推荐的依据是（）",
     "points": 2,
     "answer": [
       "A",
@@ -25222,7 +25222,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "45. 下列属于数据安全保护的是（）",
+    "question": "下列属于数据安全保护的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -25268,7 +25268,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "19. 提示词的禁忌内容是（）",
+    "question": "提示词的禁忌内容是（）",
     "points": 2,
     "answer": [
       "B",
@@ -25353,7 +25353,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "86. 下列属于AI提示词合法内容的是（）",
+    "question": "下列属于AI提示词合法内容的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -25387,7 +25387,7 @@
     "grade": "7-9",
     "group": "junior",
     "type": "multiple",
-    "question": "73. 下列属于AI生成内容的是（）",
+    "question": "下列属于AI生成内容的是（）",
     "points": 2,
     "answer": [
       "A",
@@ -30301,7 +30301,7 @@
     "id": "track3_junior_multiple_1776233020769_130",
     "grade": "7-12",
     "group": "track3_junior",
-    "type": "multiple",
+    "type": "single",
     "question": "Python中，布尔值True等价于（）",
     "points": 5,
     "options": {
@@ -30310,9 +30310,7 @@
       "C": "任意非0数字",
       "D": "空字符串"
     },
-    "answer": [
-      "A"
-    ]
+    "answer": "A"
   },
   {
     "id": "track3_junior_multiple_1776233020769_131",

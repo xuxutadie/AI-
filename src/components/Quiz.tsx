@@ -540,8 +540,15 @@ export default function Quiz({
   const getTypeScoreInfo = (type: string) => {
     // 根据当前赛道和题型计算分数
     if (track === 'track3') {
-      // 高中：单选(25%)+多选(25%)+填空(50%) = 100分
-      return { perQuestion: 5, count: 20, total: 100 };
+      // 高中：5单选 + 5多选 + 10填空，每题5分，共100分
+      const seniorCountMap: Record<string, number> = {
+        single: 5,
+        multiple: 5,
+        fill_in_the_blanks: 10,
+      };
+      const perQuestion = 5;
+      const count = seniorCountMap[type] ?? 0;
+      return { perQuestion, count, total: perQuestion * count };
     } else {
       // 小学、初中：10单选(2分) + 10多选(2分) + 10判断(2分) + 10填空(2分) + 2简答(10分) = 100分
       const scoreMap: Record<string, number> = {
@@ -606,7 +613,7 @@ export default function Quiz({
           </div>
           <div className="h-6 w-px bg-white/20"></div>
           <div className="text-blue-200 font-medium flex items-center">
-            <span className="text-lg font-bold text-yellow-300 drop-shadow-[0_0_8px_rgba(253,224,71,0.8)]">{getTypeLabel(currentQ.type)}</span><span className="ml-3 text-xs bg-gradient-to-r from-yellow-500/20 to-amber-500/20 px-3 py-1.5 rounded-full text-yellow-200 font-medium border border-yellow-500/30 shadow-[0_0_10px_rgba(234,179,8,0.3)]">每题{(() => {const scoreInfo = getTypeScoreInfo(currentQ.type);return scoreInfo.perQuestion;})()}分，共计{(() => {const scoreInfo = getTypeScoreInfo(currentQ.type);return scoreInfo.total;})()}分</span>
+            <span className="text-lg font-bold text-yellow-300 drop-shadow-[0_0_8px_rgba(253,224,71,0.8)]">{getTypeLabel(currentQ.type)}</span><span className="ml-3 text-xs bg-gradient-to-r from-yellow-500/20 to-amber-500/20 px-3 py-1.5 rounded-full text-yellow-200 font-medium border border-yellow-500/30 shadow-[0_0_10px_rgba(234,179,8,0.3)]">{(() => {const scoreInfo = getTypeScoreInfo(currentQ.type);return `${scoreInfo.count}道，每题${scoreInfo.perQuestion}分，共${scoreInfo.total}分`;})()}</span>
           </div>
         </div>
         

@@ -83,36 +83,110 @@ function isUsableQuestion(question: Question): boolean {
   return answers.some(answer => answer.trim().length > 0);
 }
 
+const PRIMARY_GROUPS = ['primary', 'track1_primary'];
+const JUNIOR_MAIN_GROUPS = ['junior', 'track1_junior'];
+const JUNIOR_REVIEW_GROUPS = ['primary', 'track1_primary'];
+const PRIMARY_REVIEW_RATIO = 0.2;
+
+interface PKPickContext {
+  usedText: Set<string>;
+  usedIds: Set<string>;
+}
+
+function belongsToGroups(question: Question, groups: string[]): boolean {
+  return groups.includes(question.group ?? '');
+}
+
+// 按候选顺序加入“未用过且可作答”的题，直到 picked 总数达到 limit。
+function appendAvailable(
+  candidates: Question[],
+  limit: number,
+  context: PKPickContext,
+  picked: Question[],
+): void {
+  for (const question of candidates) {
+    if (picked.length >= limit) break;
+    const text = question.question.normalize('NFKC').replace(/\s+/g, '');
+    if (!text || context.usedText.has(text) || context.usedIds.has(question.id) || !isUsableQuestion(question)) continue;
+
+    context.usedText.add(text);
+    context.usedIds.add(question.id);
+    picked.push(question);
+  }
+}
+
+// 单个题型抽取：小学合并赛道一；初中合并赛道一初中池，并按每套客观题约 20% 混入小学衔接题。
+function pickPKType(
+  bank: Question[],
+  type: Question['type'],
+  quantity: number,
+  group: PKGroup,
+  random: () => number,
+  context: PKPickContext,
+): Question[] {
+  const sameType = (question: Question) => question.type === type;
+  const mainGroups = group === 'primary' ? PRIMARY_GROUPS : JUNIOR_MAIN_GROUPS;
+  const mainCandidates = shuffle(
+    bank.filter(question => sameType(question) && belongsToGroups(question, mainGroups)),
+    random,
+  );
+
+  const picked: Question[] = [];
+
+  // 与日常练习一致：初中客观题每套约 20% 小学衔接；简答题不强制混入。
+  if (group === 'junior' && type !== 'short_answer') {
+    const reviewQuantity = Math.round(quantity * PRIMARY_REVIEW_RATIO);
+    if (reviewQuantity > 0) {
+      const reviewCandidates = shuffle(
+        bank.filter(question => sameType(question) && belongsToGroups(question, JUNIOR_REVIEW_GROUPS)),
+        random,
+      );
+      appendAvailable(reviewCandidates, reviewQuantity, context, picked);
+    }
+  }
+
+  appendAvailable(mainCandidates, quantity, context, picked);
+
+  // 主池因去重或题量不足时，用小学池剩余题目补足，保证每套题量稳定。
+  if (picked.length < quantity && group === 'junior') {
+    const reviewRest = shuffle(
+      bank.filter(question => sameType(question) && belongsToGroups(question, JUNIOR_REVIEW_GROUPS)),
+      random,
+    );
+    appendAvailable(reviewRest, quantity, context, picked);
+  }
+
+  return picked.slice(0, quantity);
+}
+
+// 生成一套完整 PK 卷；任一题型不足则返回 null。联网各端用同一房间种子得到同一套题。
+function buildPKSet(
+  bank: Question[],
+  group: PKGroup,
+  random: () => number,
+  context: PKPickContext,
+): Question[] | null {
+  const deck: Question[] = [];
+  for (const { type, quantity, points } of questionPlan) {
+    const selected = pickPKType(bank, type, quantity, group, random, context);
+    if (selected.length !== quantity) return null;
+    for (const question of selected) deck.push({ ...question, points });
+  }
+  return deck;
+}
+
 export function createPKDecks(
   bank: Question[],
   group: PKGroup,
   random = Math.random
 ): PKDecks | null {
-  const pool = bank.filter(question => question.group === group);
-  const decks: PKDecks = { left: [], right: [] };
-  const usedText = new Set<string>();
-  const usedIds = new Set<string>();
-
-  // 两侧从同一个去重后的题池中抽取，并按一致的题型顺序追加。
-  for (const { type, quantity, points } of questionPlan) {
-    const candidates = shuffle(pool.filter(question => question.type === type), random);
-    const selected: Question[] = [];
-    for (const question of candidates) {
-      const text = question.question.normalize('NFKC').replace(/\s+/g, '');
-      if (!text || usedText.has(text) || usedIds.has(question.id) || !isUsableQuestion(question)) continue;
-
-      usedText.add(text);
-      usedIds.add(question.id);
-      selected.push({ ...question, points });
-      if (selected.length === quantity * 2) break;
-    }
-
-    if (selected.length !== quantity * 2) return null;
-    decks.left.push(...selected.slice(0, quantity));
-    decks.right.push(...selected.slice(quantity));
-  }
-
-  return decks;
+  const context: PKPickContext = { usedText: new Set(), usedIds: new Set() };
+  // 本机同屏两侧分别成卷并跨卷去重，衔接比例在每一侧都成立。
+  const left = buildPKSet(bank, group, random, context);
+  if (!left) return null;
+  const right = buildPKSet(bank, group, random, context);
+  if (!right) return null;
+  return { left, right };
 }
 
 // 把房间种子字符串稳定映射成 32 位随机种子（两台设备生成同一套题）。
@@ -146,28 +220,8 @@ export function createPKSharedDeck(
   seed: string
 ): Question[] | null {
   const random = seededRandom(seed);
-  const pool = bank.filter(question => question.group === group);
-  const deck: Question[] = [];
-  const usedText = new Set<string>();
-  const usedIds = new Set<string>();
-
-  for (const { type, quantity, points } of questionPlan) {
-    const candidates = shuffle(pool.filter(question => question.type === type), random);
-    let picked = 0;
-    for (const question of candidates) {
-      const text = question.question.normalize('NFKC').replace(/\s+/g, '');
-      if (!text || usedText.has(text) || usedIds.has(question.id) || !isUsableQuestion(question)) continue;
-
-      usedText.add(text);
-      usedIds.add(question.id);
-      deck.push({ ...question, points });
-      picked += 1;
-      if (picked === quantity) break;
-    }
-    if (picked !== quantity) return null;
-  }
-
-  return deck;
+  const context: PKPickContext = { usedText: new Set(), usedIds: new Set() };
+  return buildPKSet(bank, group, random, context);
 }
 
 export function isPKTextQuestion(question?: Question): boolean {
